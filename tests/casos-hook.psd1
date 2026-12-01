@@ -66,6 +66,11 @@
         @{ Comando = 'git branch -D feature'; Esperado = 'Confirma' }
         @{ Comando = 'git remote set-url origin x'; Esperado = 'Confirma' }
         @{ Comando = 'git -c core.x=y push'; Esperado = 'Confirma' }
+        # Pular os hooks do Git (--no-verify, core.hooksPath) já cai nas regras de commit/push acima: travado por teste.
+        @{ Comando = 'git commit --no-verify -m "x"'; Esperado = 'Confirma' }
+        @{ Comando = 'git push --no-verify'; Esperado = 'Confirma' }
+        @{ Comando = 'git -c core.hooksPath=/dev/null commit -m "x"'; Esperado = 'Confirma' }
+        @{ Comando = 'git -C ../outro commit --no-verify -m "x"'; Esperado = 'Confirma' }
 
         # --- Libera: uso normal ---
         @{ Comando = 'git status'; Esperado = 'Libera' }

@@ -22,6 +22,7 @@ Atualizado em 2026-11-22. Origem: backlog do repositório de origem (`Skill e pl
 9. O timeout de 15 s do hook ainda libera o comando (limitação do Claude Code; documentado no README).
 
 ## Resolvido (não reabrir)
+- Plano ECC → este pacote (avaliado em 2026-12-01): só entraram o `ask` para config de lint nas camadas `dotnet` e `angular` e os casos de `--no-verify` no teste do hook. O resto foi descartado (custo e risco maiores que o ganho; a linha de base de evals não mede o que mudaria). Reabrir só com um caso concreto.
 - `$nomesSensiveis` duplicado em `bloquear-segredos.ps1`.
 - Teste ver-blueprint com acento.
 - Os 3 evals antigos (`adotar-projeto`, `qual-skill-revisar`, `lente-testes-mock`).

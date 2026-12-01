@@ -171,6 +171,20 @@ Describe 'Core e settings' {
         }
     }
 
+    It 'camadas dotnet e angular pedem confirmação para editar config de lint e analisador (sem tsconfig)' {
+        $esperado = @{
+            dotnet  = '.editorconfig', '.globalconfig', 'Directory.Build.props', 'Directory.Build.targets', '*.ruleset', 'stylecop.json'
+            angular = 'eslint.config.*', '.eslintrc*', '.prettierrc*', '.prettierignore', '.eslintignore', '.stylelintrc*', 'biome.json*', '.editorconfig'
+        }
+        foreach ($camada in $esperado.Keys) {
+            $cfg = Read-Json (Join-Path $raiz "project-templates/$camada/.claude/settings.json")
+            $ask = @($cfg.permissions.ask)
+            foreach ($arq in $esperado[$camada]) { $ask | Should -Contain "Edit(**/$arq)" -Because "$camada deve proteger $arq" }
+            ($ask -match 'tsconfig') | Should -BeNullOrEmpty -Because 'tsconfig fica de fora (ruído em mudança legítima de paths)'
+            ($ask | Where-Object { $_ -notmatch '^Edit\(\*\*/[^)]+\)$' }) | Should -BeNullOrEmpty -Because 'só regras Edit(**/arquivo) em ask nesta camada'
+        }
+    }
+
     It 'regras por caminho têm frontmatter paths' {
         foreach ($r in Get-ChildItem -LiteralPath (Join-Path $raiz 'project-templates') -Recurse -Filter *.md | Where-Object { $_.Directory.Name -eq 'rules' }) {
             [IO.File]::ReadAllText($r.FullName) | Should -Match '(?s)^---\r?\npaths:'

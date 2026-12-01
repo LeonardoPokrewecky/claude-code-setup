@@ -2,5 +2,15 @@
   "enabledPlugins": {
     "csharp-lsp@claude-plugins-official": true,
     "dotnet@kit-dev-ia": true
+  },
+  "permissions": {
+    "ask": [
+      "Edit(**/.editorconfig)",
+      "Edit(**/.globalconfig)",
+      "Edit(**/Directory.Build.props)",
+      "Edit(**/Directory.Build.targets)",
+      "Edit(**/*.ruleset)",
+      "Edit(**/stylecop.json)"
+    ]
   }
 }

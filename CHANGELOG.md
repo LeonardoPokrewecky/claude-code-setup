@@ -2,6 +2,11 @@
 
 Histórico editorial do pacote. Contagens de testes ficam no CI, não aqui.
 
+## 2026-12-01
+- Camadas `dotnet` e `angular` (`project-templates/*/.claude/settings.json`): `permissions.ask` para editar config de lint e analisador (`.editorconfig`, `Directory.Build.*`, `*.ruleset`, `stylecop.json`; `eslint.config.*`, `.prettierrc*`, `.stylelintrc*`, `biome.json*` e os arquivos de ignore). O agente pergunta antes de afrouxar a regra em vez de corrigir o código; `tsconfig*.json` ficou de fora (ruído em mudança legítima de `paths`). Confirmado em teste prático que o `ask` dispara no auto mode, para `Edit` e para `Write`; não cobre escrita feita pelo shell. Projeto existente só recebe as regras ao regenerar o `settings.json` com `merge-settings.ps1 -Layers`.
+- Testes do hook: `git commit --no-verify`, `git push --no-verify` e `-c core.hooksPath=` já pediam confirmação pelas regras de commit e push; agora há casos que travam isso.
+- Avaliação do ECC (`affaan-m/ECC`, MIT) contra este pacote: decisão de não incorporar o resto do plano (hooks de compactação, GateGuard, Plan Canvas, orquestradores, observador de aprendizado). Itens aproveitados: só os dois acima.
+
 ## 2026-11-23
 - Marketplace `kit-dev-ia` fixado em `v1.0.4` (plugin `base` 3.2.0 publicado).
 - Plugin `base` 3.2.0: skill automática `depurar` (causa raiz, correção mínima, validação rodando, falhas comparadas pelo nome, sem git destrutivo), com evals `ativa-depurar` e `nao-ativa-depurar-1/2` (não rodados).

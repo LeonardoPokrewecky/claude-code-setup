@@ -3,5 +3,17 @@
     "typescript-lsp@claude-plugins-official": true,
     "frontend-design@claude-plugins-official": true,
     "angular@kit-dev-ia": true
+  },
+  "permissions": {
+    "ask": [
+      "Edit(**/eslint.config.*)",
+      "Edit(**/.eslintrc*)",
+      "Edit(**/.eslintignore)",
+      "Edit(**/.prettierrc*)",
+      "Edit(**/.prettierignore)",
+      "Edit(**/.stylelintrc*)",
+      "Edit(**/biome.json*)",
+      "Edit(**/.editorconfig)"
+    ]
   }
 }
