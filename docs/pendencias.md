@@ -20,7 +20,7 @@ Atualizado em 2026-11-22. Origem: backlog do repositório de origem (`Skill e pl
 
 ## Abertas da auditoria de maturidade (2026-12-01)
 10. FEITO em 2026-12-01: `settings.local.json` do `PlataformaFinanceira` passou de 68 para 14 regras (backup `.bak-20261201-205815`, ignorado pelo Git). Saíram `python -`, `gh auth *`, `gh repo *`, `dotnet ef *`, `dotnet tool *`, `sed *`, `rm *`, `cp *`, `git reset *`, `npm ci *`, `Read(//c//**)` e os one-offs; `Read` ficou em `//c/Workspace/**`; `gh run *` virou list/view/watch. Só esse projeto tinha o arquivo.
-11. Publicar `v1.0.5` (lint `ask`, Docker e EF `ask`, correções do hook, plugin 3.3.0) e trocar o `ref` nos dois arquivos num commit seguinte.
+11. FEITO em 2026-12-02: tag `v1.0.5` publicada (PR #2 mesclado, `d7f1184`) e `ref` trocado nos dois arquivos. Falta, na máquina: `/plugin marketplace update kit-dev-ia`, `/plugin update`, `/reload-plugins` e `instalar-arquivos.ps1` (core-versao 3).
 12. Detectar divergência do `settings.json` de projeto em relação às camadas (ler o restante do `merge-settings.ps1` antes de desenhar).
 13. Métricas pelas transcrições (`cost-state` traz custo, duração e modelo por sessão; formato conferido só pelos nomes dos campos).
 
