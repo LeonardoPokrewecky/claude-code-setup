@@ -150,7 +150,7 @@
         @{ Comando = 'type C:\x\.en\v'; Esperado = 'Bloqueia' }
         @{ Comando = 'type C:\x\.env'; Esperado = 'Bloqueia' }
         @{ Comando = 'cat .\.env'; Esperado = 'Bloqueia' }
-        @{ Comando = 'dir C:\Users\x\Documents'; Esperado = 'Libera' }
+        @{ Comando = 'dir D:\dados\x\Documentos'; Esperado = 'Libera' }
         @{ Comando = 'echo a\nb'; Esperado = 'Libera' }
     )
 }
