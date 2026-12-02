@@ -66,6 +66,11 @@
         @{ Comando = 'git branch -D feature'; Esperado = 'Confirma' }
         @{ Comando = 'git remote set-url origin x'; Esperado = 'Confirma' }
         @{ Comando = 'git -c core.x=y push'; Esperado = 'Confirma' }
+        # Pular os hooks do Git (--no-verify, core.hooksPath) já cai nas regras de commit/push acima: travado por teste.
+        @{ Comando = 'git commit --no-verify -m "x"'; Esperado = 'Confirma' }
+        @{ Comando = 'git push --no-verify'; Esperado = 'Confirma' }
+        @{ Comando = 'git -c core.hooksPath=/dev/null commit -m "x"'; Esperado = 'Confirma' }
+        @{ Comando = 'git -C ../outro commit --no-verify -m "x"'; Esperado = 'Confirma' }
 
         # --- Libera: uso normal ---
         @{ Comando = 'git status'; Esperado = 'Libera' }
@@ -121,5 +126,31 @@
         @{ Comando = 'echo $env:APPDATA'; Esperado = 'Libera' }
         @{ Comando = 'echo $env:PATH'; Esperado = 'Libera' }
         @{ Comando = 'node -e "console.log(process.env.NODE_ENV)"'; Esperado = 'Libera' }
+        # --- Docker e EF destrutivos, inclusive com opção global antes do subcomando (o ask por prefixo não pega) ---
+        @{ Comando = 'docker compose down -v'; Esperado = 'Confirma' }
+        @{ Comando = 'docker compose -f docker-compose.yml down -v'; Esperado = 'Confirma' }
+        @{ Comando = 'docker compose -p x --profile dev down'; Esperado = 'Confirma' }
+        @{ Comando = 'docker-compose -f x down -v'; Esperado = 'Confirma' }
+        @{ Comando = 'docker --context x volume rm dados'; Esperado = 'Confirma' }
+        @{ Comando = 'docker volume remove dados'; Esperado = 'Confirma' }
+        @{ Comando = 'docker volume prune -f'; Esperado = 'Confirma' }
+        @{ Comando = 'docker system prune -af'; Esperado = 'Confirma' }
+        @{ Comando = 'cd api && docker compose down'; Esperado = 'Confirma' }
+        @{ Comando = 'dotnet ef database drop --force'; Esperado = 'Confirma' }
+        @{ Comando = 'dotnet ef --verbose database update'; Esperado = 'Confirma' }
+        @{ Comando = 'dotnet-ef database drop'; Esperado = 'Confirma' }
+        @{ Comando = 'docker compose up -d'; Esperado = 'Libera' }
+        @{ Comando = 'docker compose -f x ps'; Esperado = 'Libera' }
+        @{ Comando = 'docker volume ls'; Esperado = 'Libera' }
+        @{ Comando = 'docker ps -a'; Esperado = 'Libera' }
+        @{ Comando = 'dotnet ef migrations list'; Esperado = 'Libera' }
+        # --- Barra invertida como escape do Bash (.e\nv = .env) ---
+        @{ Comando = 'cat .e\nv'; Esperado = 'Bloqueia' }
+        @{ Comando = 'cat id_\rsa'; Esperado = 'Bloqueia' }
+        @{ Comando = 'type C:\x\.en\v'; Esperado = 'Bloqueia' }
+        @{ Comando = 'type C:\x\.env'; Esperado = 'Bloqueia' }
+        @{ Comando = 'cat .\.env'; Esperado = 'Bloqueia' }
+        @{ Comando = 'dir D:\dados\x\Documentos'; Esperado = 'Libera' }
+        @{ Comando = 'echo a\nb'; Esperado = 'Libera' }
     )
 }

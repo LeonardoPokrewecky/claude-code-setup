@@ -87,7 +87,7 @@ if (-not (Test-Path "$proj/CLAUDE.md")) { Copy-Item "$repo/project-templates/CLA
 | Edição | prompt nativo; **deny** em `~/.claude/settings*.json`, `hooks/`, `plugins/`; **ask** em CLAUDE.md, skills e agentes do usuário |
 | Build e testes | **allow**: `dotnet build/test`, `npm test`, `npm run build/test/lint`, `pytest` (Bash e PowerShell) |
 | Instalar dependências | **ask** (npm/pnpm/yarn dlx, npx, uvx, pip, dotnet add/tool, winget) |
-| Banco de dados | sem regra genérica; `/alterar-dados` (backup + canário) e aprovação explícita |
+| Banco de dados e Docker | **ask** para `docker compose down`, `docker volume rm/remove/prune`, `docker system prune` e `dotnet ef database drop/update` (sem a regra, o auto mode executou os quatro de Docker, 2026-12-01). A regra casa por prefixo; o hook cobre a forma com opção antes do subcomando (`docker compose -f x down -v`, `docker --context x volume rm`). Sem regra para `psql`/`mongosh` (o texto não distingue SELECT de DROP); `/alterar-dados` (backup + canário) e aprovação explícita. Limites: `docker exec ... psql -c "DROP ..."`, `docker compose rm -v`, `docker container prune` e `dotnet ef migrations remove` passam |
 | Git | leitura nativa; **ask** para commit, push, fetch/pull/clone, reset --hard, clean, restore, checkout --, stash drop/clear, branch -D, remote add/set-url; o hook cobre `git -C`/`-c` |
 | Publicação e rede | **ask** (gh api/gist/secret/release/repo create, ações em PR (gh pr merge/review/comment/close/edit/ready), curl, wget, ssh, scp, rsync, Invoke-WebRequest…) |
 | Destrutivas e código inline | **ask** (rm, del, Remove-Item, `node -e`, `python -c`, `bash -c`, `cmd`, `iex`, `Start-Process`); mv/Move-Item, `powershell`/`pwsh`, `npm start`, `dotnet run` ficam com o auto mode (`defaultMode: auto`) |
@@ -133,7 +133,7 @@ Em [install/README.md, seção 6](install/README.md#6-atualizar-desinstalar-e-re
 
 | Componente | Windows PS 5.1 | Windows PS 7 | Linux / WSL2 | macOS |
 |---|---|---|---|---|
-| Hook (plugin, Git Bash/sh) | testado aqui | testado aqui (88 casos do `casos-hook.psd1` via `pwsh`) | CI passou (Pester no `ubuntu-latest`, PR #9); dentro do Claude Code, não testado | CI passou (Pester no `macos-latest`, PR #9); dentro do Claude Code, não testado |
+| Hook (plugin, Git Bash/sh) | testado aqui | testado aqui (casos do `casos-hook.psd1` via `pwsh`) | CI passou (Pester no `ubuntu-latest`, PR #9); dentro do Claude Code, não testado | CI passou (Pester no `macos-latest`, PR #9); dentro do Claude Code, não testado |
 | `merge-settings.ps1`, `instalar-arquivos.ps1`, `gerar-docs.ps1` | testado aqui | CI passou (`windows-latest`, PR #9) | CI passou (`ubuntu-latest`, PR #9); uso real não testado | CI passou (`macos-latest`, PR #9); uso real não testado |
 | Plugins e marketplace (`claude plugin validate`, instalação isolada) | testado aqui | — | não testado | não testado |
 | Sandbox (`-Perfil unix`) | não suportado (doc oficial) | não suportado | não testado | não testado |

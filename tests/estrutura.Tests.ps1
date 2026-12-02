@@ -163,11 +163,37 @@ Describe 'Core e settings' {
         }
     }
 
+    It 'Docker e EF destrutivos pedem confirmação (Bash e PowerShell)' {
+        # Teste prático em 2026-12-01 (claude 2.1.334, auto mode): sem essas regras, down -v, volume rm,
+        # volume prune e system prune executaram sem perguntar.
+        $ask = @((Read-Json (Join-Path $raiz 'core/settings.merge.json')).permissions.ask)
+        $cmds = 'docker compose down', 'docker-compose down', 'docker volume rm', 'docker volume remove', 'docker volume prune', 'docker system prune',
+                'dotnet ef database drop', 'dotnet ef database update'
+        foreach ($c in $cmds) {
+            foreach ($ferramenta in 'Bash', 'PowerShell') { $ask | Should -Contain "$ferramenta($c`:*)" -Because "$c deve pedir confirmação" }
+        }
+        ($ask -match 'psql|mongosh') | Should -BeNullOrEmpty -Because 'o texto não distingue SELECT de DROP; só gera ruído'
+    }
+
     It 'cada camada tem settings.json válido ou README que explica o uso' {
         foreach ($d in Get-ChildItem -LiteralPath (Join-Path $raiz 'project-templates') -Directory) {
             $f = Join-Path $d.FullName '.claude/settings.json'
             if (Test-Path -LiteralPath $f) { { Read-Json $f } | Should -Not -Throw }
             else { Test-Path -LiteralPath (Join-Path $d.FullName 'README.md') | Should -BeTrue -Because $d.Name }
+        }
+    }
+
+    It 'camadas dotnet e angular pedem confirmação para editar config de lint e analisador (sem tsconfig)' {
+        $esperado = @{
+            dotnet  = '.editorconfig', '.globalconfig', 'Directory.Build.props', 'Directory.Build.targets', '*.ruleset', 'stylecop.json'
+            angular = 'eslint.config.*', '.eslintrc*', '.prettierrc*', '.prettierignore', '.eslintignore', '.stylelintrc*', 'biome.json*', '.editorconfig'
+        }
+        foreach ($camada in $esperado.Keys) {
+            $cfg = Read-Json (Join-Path $raiz "project-templates/$camada/.claude/settings.json")
+            $ask = @($cfg.permissions.ask)
+            foreach ($arq in $esperado[$camada]) { $ask | Should -Contain "Edit(**/$arq)" -Because "$camada deve proteger $arq" }
+            ($ask -match 'tsconfig') | Should -BeNullOrEmpty -Because 'tsconfig fica de fora (ruído em mudança legítima de paths)'
+            ($ask | Where-Object { $_ -notmatch '^Edit\(\*\*/[^)]+\)$' }) | Should -BeNullOrEmpty -Because 'só regras Edit(**/arquivo) em ask nesta camada'
         }
     }
 

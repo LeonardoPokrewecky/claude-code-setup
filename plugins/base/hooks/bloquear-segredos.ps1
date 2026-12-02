@@ -1,5 +1,5 @@
 ﻿# Hook PreToolUse (Bash/PowerShell): bloqueia comando que referencia arquivo de segredo e pede confirmação
-# para comando que altera a configuração do Claude Code ou esconde o alvo (base64, curinga, rede), chama o instalador ou lê variável de ambiente com nome de segredo.
+# para comando que altera a configuração do Claude Code ou esconde o alvo (base64, curinga, rede), chama o instalador, lê variável de ambiente com nome de segredo ou apaga dados com Docker/EF (down, volume rm/prune, system prune, database drop/update).
 # O deny de Read/Edit/Write no settings.json não cobre cat/type/Get-Content/redirecionamento via shell; este hook fecha
 # essa brecha.
 # Entrada: JSON do Claude Code no stdin. Saída: exit 2 + motivo no stderr bloqueia; JSON "ask" no stdout pede
@@ -41,7 +41,9 @@ if ($falhaEntrada) { Write-Confirmar 'entrada do hook ilegível (JSON inválido 
 if ([string]::IsNullOrWhiteSpace($comando)) { exit 0 }
 
 # Aspas e escapes no meio do nome (.e""nv, .e`nv, .e^nv) somem antes do teste; testa o original e o normalizado.
-$textos = @($comando, ($comando -replace '["''`^]', '')) | Select-Object -Unique
+# A barra invertida é o escape do Bash/Git Bash (.e\nv = .env), mas também separa pastas no Windows: só sai a que
+# precede letra/dígito, e o texto original continua sendo testado (.\.env e C:\x\.env não perdem o alvo).
+$textos = @($comando, ($comando -replace '["''`^]', ''), ($comando -replace '["''`^]', '' -replace '\\(?=\w)', '')) | Select-Object -Unique
 
 # Limites de nome: antes, nada que continue um nome; depois, fim ou qualquer caractere fora de nome
 # (cobre "HEAD:.env", ".env>x", ".env&&", ".env,").
@@ -86,6 +88,10 @@ $padroesConfirmar = @(
     @{ Padrao = 'Net\.WebClient|Net\.Http\.HttpClient|Net\.Sockets|Net\.Mail|Send-MailMessage|Download(String|File|Data)|Upload(String|File|Data|Values)'; Motivo = 'acesso à rede ou envio de dados pelo .NET' },
     @{ Padrao = '(^|[\s;&|(])(printenv|(Get-ChildItem|gci|ls|dir)\s+env:)|(^|[;&|]\s*)(env|set)\s*($|[|;&>])|user-secrets\s+list'; Motivo = 'despeja variáveis de ambiente ou user-secrets' },
     @{ Padrao = '(?<![\w.-])web\.[\w.]*config(?=$|[^\w.-])'; Motivo = 'web.config pode conter connection string' },
+    # Docker e EF destrutivos: a regra "ask" nativa casa por prefixo e não pega opção global antes do subcomando
+    # (docker compose -f x down -v, docker --context x volume rm); teste prático em 2026-12-01 mostrou que executam.
+    @{ Padrao = '(^|[\s;&|(])docker(\.exe)?\s+(\S+\s+)*?(compose\s+(\S+\s+)*?down|volume\s+(rm|remove|prune)|system\s+prune)(?=$|[\s;&|)])|(^|[\s;&|(])docker-compose(\.exe)?\s+(\S+\s+)*?down(?=$|[\s;&|)])'; Motivo = 'Docker que apaga contêiner, volume ou dados (down, volume rm/prune, system prune)' },
+    @{ Padrao = '(^|[\s;&|(])(dotnet\s+ef|dotnet-ef)(\.exe)?\s+(\S+\s+)*?database\s+(drop|update)(?=$|[\s;&|)])'; Motivo = 'EF que apaga o banco ou aplica migration (database drop/update)' },
     # As regras "ask" nativas dividem encadeamentos (&&, ;, |, $(...)), mas não pegam "git -C pasta push" nem
     # "git -c x=y push" (https://code.claude.com/docs/en/permissions, "What a Bash rule doesn't match").
     # Rede e exclusão no meio de encadeamento ficaram só nas regras nativas (o Claude Code divide o comando).

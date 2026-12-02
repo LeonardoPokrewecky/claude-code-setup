@@ -16,12 +16,23 @@ Atualizado em 2026-11-22. Origem: backlog do repositório de origem (`Skill e pl
 7. `padroes-de-pagina` num frontend real: gerar `docs/ux-padroes.md` e auditar uma rota com `/inspecao-visual`.
 
 ## Revisão
-8. `/revisar seguranca` nos diffs de hook, LGPD e isolamento (sem registro de que rodou).
+8. `/revisar seguranca` rodou em 2026-12-01 (Opus) só no hook e no diff de Docker/EF; achados em 14 a 16. Diffs de LGPD e isolamento seguem sem registro.
+
+## Abertas da auditoria de maturidade (2026-12-01)
+10. FEITO em 2026-12-01: `settings.local.json` do `PlataformaFinanceira` passou de 68 para 14 regras (backup `.bak-20261201-205815`, ignorado pelo Git). Saíram `python -`, `gh auth *`, `gh repo *`, `dotnet ef *`, `dotnet tool *`, `sed *`, `rm *`, `cp *`, `git reset *`, `npm ci *`, `Read(//c//**)` e os one-offs; `Read` ficou em `//c/Workspace/**`; `gh run *` virou list/view/watch. Só esse projeto tinha o arquivo.
+11. Publicar `v1.0.5` (lint `ask`, Docker e EF `ask`, correções do hook, plugin 3.3.0) e trocar o `ref` nos dois arquivos num commit seguinte.
+12. Detectar divergência do `settings.json` de projeto em relação às camadas (ler o restante do `merge-settings.ps1` antes de desenhar).
+13. Métricas pelas transcrições (`cost-state` traz custo, duração e modelo por sessão; formato conferido só pelos nomes dos campos).
+
+14. FEITO em 2026-12-01 (plugin 3.3.0, falta publicar; 555 testes verdes, sem commit). Era: (confirmado em teste) `ask` por prefixo não pega opção global antes do subcomando: `docker compose -f x down -v`, `docker compose -p x down -v` e `docker volume remove` executaram mesmo com a regra. Correção proposta: `docker volume remove` nas regras e padrão de confirmação no hook (como o de `git -C/-c`), com casos em `casos-hook.psd1`; exige versão nova do plugin.
+15. FEITO em 2026-12-01 (plugin 3.3.0, falta publicar). Era: (confirmado em teste) O hook não normaliza barra invertida: `cat .e\nv`, `cat id_\rsa` e `type C:\x\.en\v` saem com código 0 (liberam). Correção proposta: terceira variante em `$textos` (`-replace '\\(?=\w)', ''`) e casos de teste.
+16. (baixa) Outras rotas destrutivas sem `ask`: `docker compose rm -v`, `docker container prune`, `dotnet-ef database drop`, `dotnet ef migrations remove`. Decidir se entram ou viram limite no README §8.
 
 ## Fora do controle do pacote
 9. O timeout de 15 s do hook ainda libera o comando (limitação do Claude Code; documentado no README).
 
 ## Resolvido (não reabrir)
+- Plano ECC → este pacote (avaliado em 2026-12-01): só entraram o `ask` para config de lint nas camadas `dotnet` e `angular` e os casos de `--no-verify` no teste do hook. O resto foi descartado (custo e risco maiores que o ganho; a linha de base de evals não mede o que mudaria). Reabrir só com um caso concreto.
 - `$nomesSensiveis` duplicado em `bloquear-segredos.ps1`.
 - Teste ver-blueprint com acento.
 - Os 3 evals antigos (`adotar-projeto`, `qual-skill-revisar`, `lente-testes-mock`).

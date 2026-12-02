@@ -61,7 +61,7 @@ Lista, versões fixadas e como conferir: [`referencias.md`](referencias.md#plugi
 
 ## Proteções (resumo; detalhes e limitações no README do pacote)
 - Permissões por classe de operação em `core/settings.merge.json`: build/teste liberados; Git que publica/descarta, instalação, rede, destrutivas e interpretadores com código inline pedem confirmação; leitura de segredos negada.
-- Hook `bloquear-segredos` (plugin `base`): bloqueia comando de shell que cita arquivo de segredo e pede confirmação para o que mexe na configuração do Claude Code, esconde o comando (base64) ou usa `git -C`/`-c`. É camada contra acidente, não fronteira. Leitura legítima: o usuário roda com `! <comando>`.
+- Hook `bloquear-segredos` (plugin `base`): bloqueia comando de shell que cita arquivo de segredo e pede confirmação para o que mexe na configuração do Claude Code, esconde o comando (base64), usa `git -C`/`-c` ou apaga dados com Docker/EF (`down`, `volume rm/prune`, `system prune`, `database drop/update`); entende o escape com barra invertida (`.e\nv`). É camada contra acidente, não fronteira. Leitura legítima: o usuário roda com `! <comando>`.
 - Autoproteção: `deny` de edição em `~/.claude/settings*.json`, `~/.claude/hooks/` e `~/.claude/plugins/`; `ask` em CLAUDE.md, skills e agentes do usuário.
 
 ## Isolamento por ambiente
