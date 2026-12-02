@@ -144,6 +144,31 @@
         @{ Comando = 'docker volume ls'; Esperado = 'Libera' }
         @{ Comando = 'docker ps -a'; Esperado = 'Libera' }
         @{ Comando = 'dotnet ef migrations list'; Esperado = 'Libera' }
+        @{ Comando = 'docker compose rm -fsv'; Esperado = 'Confirma' }
+        @{ Comando = 'docker compose -f x rm -v'; Esperado = 'Confirma' }
+        @{ Comando = 'docker-compose rm -v'; Esperado = 'Confirma' }
+        @{ Comando = 'docker container prune -f'; Esperado = 'Confirma' }
+        @{ Comando = 'docker rm -v api'; Esperado = 'Confirma' }
+        @{ Comando = 'docker rm -fv api'; Esperado = 'Confirma' }
+        @{ Comando = 'docker container rm --volumes api'; Esperado = 'Confirma' }
+        @{ Comando = 'docker rm -f api'; Esperado = 'Libera' }
+        @{ Comando = 'docker logs --verbose api'; Esperado = 'Libera' }
+        # --- Código inline em outro PowerShell (a regra nativa Remove-Item não casa com pwsh -c "Remove-Item ...") ---
+        @{ Comando = 'pwsh -c "Remove-Item -Recurse x"'; Esperado = 'Confirma' }
+        @{ Comando = 'pwsh -NoProfile -Command "Remove-Item x"'; Esperado = 'Confirma' }
+        @{ Comando = 'pwsh.exe -nop -c Get-Date'; Esperado = 'Confirma' }
+        @{ Comando = 'pwsh -cwa "Remove-Item $args" x'; Esperado = 'Confirma' }
+        @{ Comando = 'powershell -NoProfile -ExecutionPolicy Bypass -Command "x"'; Esperado = 'Confirma' }
+        @{ Comando = 'powershell /c "x"'; Esperado = 'Confirma' }
+        @{ Comando = 'powershell "Remove-Item x"'; Esperado = 'Confirma' }
+        @{ Comando = 'powershell.exe -NoProfile Remove-Item x -f y'; Esperado = 'Confirma' }
+        @{ Comando = 'echo "Remove-Item x" | pwsh -c -'; Esperado = 'Confirma' }
+        @{ Comando = 'cd x && pwsh -Command "y"'; Esperado = 'Confirma' }
+        @{ Comando = 'pwsh -NoProfile -File scripts/build.ps1'; Esperado = 'Libera' }
+        @{ Comando = 'pwsh scripts/build.ps1 -Config Release'; Esperado = 'Libera' }
+        @{ Comando = 'powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1'; Esperado = 'Libera' }
+        @{ Comando = 'powershell -f scripts/build.ps1'; Esperado = 'Libera' }
+        @{ Comando = 'Invoke-Pester ./tests -Output Detailed'; Esperado = 'Libera' }
         # --- Barra invertida como escape do Bash (.e\nv = .env) ---
         @{ Comando = 'cat .e\nv'; Esperado = 'Bloqueia' }
         @{ Comando = 'cat id_\rsa'; Esperado = 'Bloqueia' }

@@ -168,11 +168,23 @@ Describe 'Core e settings' {
         # volume prune e system prune executaram sem perguntar.
         $ask = @((Read-Json (Join-Path $raiz 'core/settings.merge.json')).permissions.ask)
         $cmds = 'docker compose down', 'docker-compose down', 'docker volume rm', 'docker volume remove', 'docker volume prune', 'docker system prune',
-                'dotnet ef database drop', 'dotnet ef database update'
+                'dotnet ef database drop', 'dotnet ef database update', 'docker compose rm', 'docker-compose rm', 'docker container prune'
         foreach ($c in $cmds) {
             foreach ($ferramenta in 'Bash', 'PowerShell') { $ask | Should -Contain "$ferramenta($c`:*)" -Because "$c deve pedir confirmação" }
         }
         ($ask -match 'psql|mongosh') | Should -BeNullOrEmpty -Because 'o texto não distingue SELECT de DROP; só gera ruído'
+    }
+
+    It 'código inline em outro PowerShell, mv/Move-Item e git fetch pedem confirmação (Bash e PowerShell)' {
+        # Revisão de 2026-12-02: sem a regra, pwsh -c "Remove-Item ..." escapava do ask de Remove-Item.
+        $ask = @((Read-Json (Join-Path $raiz 'core/settings.merge.json')).permissions.ask)
+        foreach ($exe in 'pwsh', 'pwsh.exe', 'powershell', 'powershell.exe') {
+            foreach ($op in '-c', '-Command') {
+                foreach ($ferramenta in 'Bash', 'PowerShell') { $ask | Should -Contain "$ferramenta($exe $op`:*)" }
+            }
+        }
+        foreach ($c in 'mv', 'git fetch') { foreach ($ferramenta in 'Bash', 'PowerShell') { $ask | Should -Contain "$ferramenta($c`:*)" } }
+        foreach ($c in 'Move-Item', 'move', 'mi') { $ask | Should -Contain "PowerShell($c`:*)" }
     }
 
     It 'cada camada tem settings.json válido ou README que explica o uso' {
