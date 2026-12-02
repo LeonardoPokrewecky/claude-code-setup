@@ -24,8 +24,8 @@ Atualizado em 2026-11-22. Origem: backlog do repositório de origem (`Skill e pl
 12. Detectar divergência do `settings.json` de projeto em relação às camadas (ler o restante do `merge-settings.ps1` antes de desenhar).
 13. Métricas pelas transcrições (`cost-state` traz custo, duração e modelo por sessão; formato conferido só pelos nomes dos campos).
 
-14. FEITO em 2026-12-01 (plugin 3.3.0, falta publicar; 555 testes verdes, sem commit). Era: (confirmado em teste) `ask` por prefixo não pega opção global antes do subcomando: `docker compose -f x down -v`, `docker compose -p x down -v` e `docker volume remove` executaram mesmo com a regra. Correção proposta: `docker volume remove` nas regras e padrão de confirmação no hook (como o de `git -C/-c`), com casos em `casos-hook.psd1`; exige versão nova do plugin.
-15. FEITO em 2026-12-01 (plugin 3.3.0, falta publicar). Era: (confirmado em teste) O hook não normaliza barra invertida: `cat .e\nv`, `cat id_\rsa` e `type C:\x\.en\v` saem com código 0 (liberam). Correção proposta: terceira variante em `$textos` (`-replace '\\(?=\w)', ''`) e casos de teste.
+14. FEITO em 2026-12-01 (plugin 3.3.0 publicado na tag v1.0.5; 555 testes verdes). Era: (confirmado em teste) `ask` por prefixo não pega opção global antes do subcomando: `docker compose -f x down -v`, `docker compose -p x down -v` e `docker volume remove` executaram mesmo com a regra. Correção proposta: `docker volume remove` nas regras e padrão de confirmação no hook (como o de `git -C/-c`), com casos em `casos-hook.psd1`; exige versão nova do plugin.
+15. FEITO em 2026-12-01 (plugin 3.3.0 publicado na tag v1.0.5). Era: (confirmado em teste) O hook não normaliza barra invertida: `cat .e\nv`, `cat id_\rsa` e `type C:\x\.en\v` saem com código 0 (liberam). Correção proposta: terceira variante em `$textos` (`-replace '\\(?=\w)', ''`) e casos de teste.
 16. (baixa) Outras rotas destrutivas sem `ask`: `docker compose rm -v`, `docker container prune`, `dotnet-ef database drop`, `dotnet ef migrations remove`. Decidir se entram ou viram limite no README §8.
 
 ## Fora do controle do pacote
