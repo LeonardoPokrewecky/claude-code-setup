@@ -144,6 +144,11 @@
         @{ Comando = 'docker volume ls'; Esperado = 'Libera' }
         @{ Comando = 'docker ps -a'; Esperado = 'Libera' }
         @{ Comando = 'dotnet ef migrations list'; Esperado = 'Libera' }
+        @{ Comando = 'dotnet ef migrations remove'; Esperado = 'Confirma' }
+        @{ Comando = 'dotnet ef migrations remove --force'; Esperado = 'Confirma' }
+        @{ Comando = 'dotnet ef -p Infra migrations remove'; Esperado = 'Confirma' }
+        @{ Comando = 'dotnet-ef migrations remove'; Esperado = 'Confirma' }
+        @{ Comando = 'dotnet ef migrations add NovaTabela'; Esperado = 'Libera' }
         @{ Comando = 'docker compose rm -fsv'; Esperado = 'Confirma' }
         @{ Comando = 'docker compose -f x rm -v'; Esperado = 'Confirma' }
         @{ Comando = 'docker-compose rm -v'; Esperado = 'Confirma' }

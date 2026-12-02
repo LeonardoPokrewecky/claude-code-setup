@@ -168,7 +168,7 @@ Describe 'Core e settings' {
         # volume prune e system prune executaram sem perguntar.
         $ask = @((Read-Json (Join-Path $raiz 'core/settings.merge.json')).permissions.ask)
         $cmds = 'docker compose down', 'docker-compose down', 'docker volume rm', 'docker volume remove', 'docker volume prune', 'docker system prune',
-                'dotnet ef database drop', 'dotnet ef database update', 'docker compose rm', 'docker-compose rm', 'docker container prune'
+                'dotnet ef database drop', 'dotnet ef database update', 'docker compose rm', 'docker-compose rm', 'docker container prune', 'dotnet ef migrations remove'
         foreach ($c in $cmds) {
             foreach ($ferramenta in 'Bash', 'PowerShell') { $ask | Should -Contain "$ferramenta($c`:*)" -Because "$c deve pedir confirmação" }
         }

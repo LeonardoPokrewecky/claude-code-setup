@@ -97,7 +97,7 @@ $padroesConfirmar = @(
     # -c/-co/.../-command e -cwa/-CommandWithArgs (pwsh 7.4+); no powershell 5.1 o argumento posicional é comando, então
     # qualquer chamada com argumento e sem -File pede confirmação (no pwsh o posicional é -File: script liberado).
     @{ Padrao = '(^|[\s;&|("''])(powershell|pwsh)(\.exe)?\s+(\S+\s+)*?[-/](c(o(m(m(a(n(d(withargs)?)?)?)?)?)?)?|cwa)(?=$|[\s:])|(^|[\s;&|("''])powershell(\.exe)?\s+(?!([-/]\w+(:\S+)?\s+([^-/\s]\S*\s+)?)*?[-/]f(i(le?)?)?(?=\s|:))\S'; Motivo = 'código inline em outro PowerShell (-Command): o comando interno escapa das regras de confirmação' },
-    @{ Padrao = '(^|[\s;&|(])(dotnet\s+ef|dotnet-ef)(\.exe)?\s+(\S+\s+)*?database\s+(drop|update)(?=$|[\s;&|)])'; Motivo = 'EF que apaga o banco ou aplica migration (database drop/update)' },
+    @{ Padrao = '(^|[\s;&|(])(dotnet\s+ef|dotnet-ef)(\.exe)?\s+(\S+\s+)*?(database\s+(drop|update)|migrations\s+remove)(?=$|[\s;&|)])'; Motivo = 'EF que apaga o banco, aplica ou reverte migration (database drop/update, migrations remove)' },
     # As regras "ask" nativas dividem encadeamentos (&&, ;, |, $(...)), mas não pegam "git -C pasta push" nem
     # "git -c x=y push" (https://code.claude.com/docs/en/permissions, "What a Bash rule doesn't match").
     # Rede e exclusão no meio de encadeamento ficaram só nas regras nativas (o Claude Code divide o comando).

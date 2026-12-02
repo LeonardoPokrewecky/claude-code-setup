@@ -26,7 +26,7 @@ Atualizado em 2026-11-22. Origem: backlog do repositório de origem (`Skill e pl
 
 14. FEITO em 2026-12-01 (plugin 3.3.0 publicado na tag v1.0.5; 555 testes verdes). Era: (confirmado em teste) `ask` por prefixo não pega opção global antes do subcomando: `docker compose -f x down -v`, `docker compose -p x down -v` e `docker volume remove` executaram mesmo com a regra. Correção proposta: `docker volume remove` nas regras e padrão de confirmação no hook (como o de `git -C/-c`), com casos em `casos-hook.psd1`; exige versão nova do plugin.
 15. FEITO em 2026-12-01 (plugin 3.3.0 publicado na tag v1.0.5). Era: (confirmado em teste) O hook não normaliza barra invertida: `cat .e\nv`, `cat id_\rsa` e `type C:\x\.en\v` saem com código 0 (liberam). Correção proposta: terceira variante em `$textos` (`-replace '\\(?=\w)', ''`) e casos de teste.
-16. PARCIAL em 2026-12-02 (tag v1.0.6): `docker compose rm`, `docker container prune` e `docker rm -v` entraram no `ask`/hook; `dotnet-ef database drop` já era coberto pelo hook (v1.0.5). Falta decidir `dotnet ef migrations remove`.
+16. FEITO em 2026-12-02: `docker compose rm`, `docker container prune` e `docker rm -v` entraram no `ask`/hook; `dotnet-ef database drop` já era coberto pelo hook (v1.0.5). `dotnet ef migrations remove` entrou no `ask` e no hook (com `--force` reverte a migration no banco; sem ela apaga os arquivos e consulta o banco).
 
 ## Fora do controle do pacote
 9. O timeout de 15 s do hook ainda libera o comando (limitação do Claude Code; documentado no README).
