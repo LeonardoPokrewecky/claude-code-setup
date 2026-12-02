@@ -3,6 +3,7 @@
 Histórico editorial do pacote. Contagens de testes ficam no CI, não aqui.
 
 ## 2026-12-02
+- Marketplace `kit-dev-ia` fixado em `v1.0.6` (plugin `base` 3.3.1, `core-versao` 4). Na máquina: `/plugin marketplace update kit-dev-ia`, `/plugin update`, `/reload-plugins`, `merge-settings.ps1` e `instalar-arquivos.ps1`.
 - Revisão das permissões do auto mode (`fc34d3a`). `core/settings.merge.json` (`core-versao` 4) volta a pedir confirmação para `mv`, `Move-Item` (e os aliases `move` e `mi`) e `git fetch`, este último alinhado ao CLAUDE.md global ("fetch/pull só a pedido"). Passa também a pedir para `pwsh`/`powershell` com `-c`/`-Command`, Bash e PowerShell: sem a regra, `pwsh -c "Remove-Item ..."` escapava do `ask` de `Remove-Item`. `pwsh`/`powershell -File` continua liberado. O hook `bloquear-segredos` (plugin `base` 3.3.1) cobre opção antes do `-c` (`pwsh -NoProfile -Command`), as abreviações e `-cwa`/`-CommandWithArgs`, e o `powershell` 5.1 com argumento e sem `-File`, porque nele o argumento posicional é comando.
 - Docker: `docker compose rm`, `docker-compose rm` e `docker container prune` entram nas regras `ask` e no hook. `docker rm -v`/`--volumes` (também `container rm`) fica só no hook, porque a opção pode vir em qualquer posição; `docker rm` sem `-v` continua liberado. Ainda passam sem regra: `docker exec ... psql -c "DROP ..."` e `dotnet ef migrations remove`.
 
