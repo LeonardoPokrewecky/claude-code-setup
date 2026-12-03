@@ -22,6 +22,7 @@ git worktree add --detach "$W" HEAD      # base = último commit (ou outro ref d
 # medir a BASE dentro de "$W" (instalar dependências ali se o build exigir); medir o CORRIGIDO na pasta original
 git worktree remove --force "$W"         # remove só a worktree temporária
 ```
+**Windows:** não criar junction/symlink (ex.: `node_modules`) dentro da worktree. Antes de remover, no PowerShell: `cmd /c dir /AL /S "<worktree>"` (sem link, o `dir` responde "Arquivo não encontrado": é o esperado); havendo link que aponta para fora dela, tirar só o link com `cmd /c rmdir "<link>"` (sem `/s`). Remover a worktree com o link apaga o conteúdo original, com ou sem `--force`.
 
 **Alternativa — patch** (quando o ambiente só roda na pasta original: portas, caminhos fixos, dependências pesadas):
 ```bash
