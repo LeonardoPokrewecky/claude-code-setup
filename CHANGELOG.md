@@ -3,7 +3,8 @@
 Histórico editorial do pacote. Contagens de testes ficam no CI, não aqui.
 
 ## 2026-12-03
-- Plugin `base` 3.3.4 (ainda sem tag): a lente `banco` manda ler a migration gerada linha a linha (renomeação que sai como drop + add, cópia do dado antes do drop e `Down` que o devolve). `entrega-sem-pendencia`, item 8: nenhuma função removida ou escondida, nem teste desativado ou pulado, sem pedido.
+- Marketplace `kit-dev-ia` fixado em `v1.0.9` (plugin `base` 3.3.4, `core-versao` 5). Na máquina: `merge-settings.ps1` e `instalar-arquivos.ps1` (simular antes), `/plugin marketplace update kit-dev-ia`, `/plugin update` e `/reload-plugins`.
+- Plugin `base` 3.3.4: a lente `banco` manda ler a migration gerada linha a linha (renomeação que sai como drop + add, cópia do dado antes do drop e `Down` que o devolve). `entrega-sem-pendencia`, item 8: nenhuma função removida ou escondida, nem teste desativado ou pulado, sem pedido.
 - Marketplace `kit-dev-ia` fixado em `v1.0.8` (plugin `base` 3.3.3, `core-versao` 5). Na máquina: `merge-settings.ps1` e `instalar-arquivos.ps1` (simular antes), `/plugin marketplace update kit-dev-ia`, `/plugin update` e `/reload-plugins`.
 - Plugin `base` 3.3.3: a lente `testes` deixa de sugerir `git stash` (contradizia `depurar` e `medir-antes-depois`) e passa a apontar para a base em worktree ou o patch. `medir-antes-depois` e `revisar` avisam que, no Windows, remover worktree com junction apaga o conteúdo original (reproduzido com Git 2.49, com e sem `--force`; tirar o link com `cmd /c rmdir` antes preserva o original). Sem regra nova no hook.
 
