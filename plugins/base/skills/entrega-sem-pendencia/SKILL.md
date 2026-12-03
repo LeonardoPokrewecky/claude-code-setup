@@ -14,7 +14,7 @@ Alvo: `$ARGUMENTS` (sem argumento: o diff atual, `git diff` e `git status -sb`).
 5. **Segurança e dados:** nenhum segredo no diff (`/gestao-de-segredos`), entrada validada, autorização conferida, dado pessoal tratado (`/lgpd-audit` se tocou dado pessoal).
 6. **Compatibilidade:** migration reversível, contrato de API preservado ou versionado, configuração nova documentada.
 7. **Documentação:** README/CLAUDE.md/ADR atualizados quando a mudança altera comando, arquitetura ou decisão.
-8. **Arquivos fora de escopo:** nada alterado além do pedido; arquivos gerados ou temporários removidos.
+8. **Arquivos fora de escopo:** nada alterado além do pedido; arquivos gerados ou temporários removidos. Nenhuma função removida ou escondida, nem teste desativado ou pulado, sem pedido.
 9. **Pendências:** o que ficou de fora está listado com motivo e dono.
 
 ## Saída
