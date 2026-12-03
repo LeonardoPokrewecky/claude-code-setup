@@ -32,7 +32,7 @@ Atualizado em 2026-11-22. Origem: backlog do repositório de origem (`Skill e pl
 9. O timeout de 15 s do hook ainda libera o comando (limitação do Claude Code; documentado no README).
 
 ## Resolvido (não reabrir)
-- `Leonardo-Lucas-DEVOPS/squad-claude` (avaliado em 2026-12-03, commit `55d4fb9`, sem arquivo de licença): nada estrutural a incorporar. A comparação rendeu só a correção do `git stash` na lente `testes` e o aviso de junction em worktree. Descartados: comandos, hook e instalador dele, regra de hook para `git worktree remove`, `psql` por host e medição pelo script dele. Reabrir só com um caso concreto.
+- `Leonardo-Lucas-DEVOPS/squad-claude` (avaliado em 2026-12-03, commit `55d4fb9`, sem arquivo de licença): nada estrutural a incorporar. A comparação rendeu a correção do `git stash` na lente `testes`, o aviso de junction em worktree e, numa segunda leitura, a revisão da migration gerada (lente `banco`) e o item sobre função escondida ou teste desativado (`entrega-sem-pendencia`). Descartados: comandos, hook e instalador dele, regra de hook para `git worktree remove`, `psql` por host e medição pelo script dele. Reabrir só com um caso concreto.
 - Plano ECC → este pacote (avaliado em 2026-12-01): só entraram o `ask` para config de lint nas camadas `dotnet` e `angular` e os casos de `--no-verify` no teste do hook. O resto foi descartado (custo e risco maiores que o ganho; a linha de base de evals não mede o que mudaria). Reabrir só com um caso concreto.
 - `$nomesSensiveis` duplicado em `bloquear-segredos.ps1`.
 - Teste ver-blueprint com acento.
