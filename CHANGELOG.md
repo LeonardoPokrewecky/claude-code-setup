@@ -2,6 +2,10 @@
 
 Histórico editorial do pacote. Contagens de testes ficam no CI, não aqui.
 
+## 2026-12-16
+- Plugin `base` 3.4.0 (ideias do `obra/superpowers`, sem instalar): `depurar` pede uma hipótese por vez, comparação com o que funciona, rastreio até a origem e teste que falha pelo motivo do bug **antes** da correção (sem stash para provar); `criar-testes --primeiro` escreve só o teste, mostra a falha esperada (compilação não conta) e para; `blueprint` exige no checklist o teste ou comando que prova cada item e ganha a revisão por tarefa opcional (`implementer-sonnet` + `revisor` lendo o diff); `implementer-sonnet` separa verificado de não verificado. README §9: regra de eval antes da edição.
+- Evals novos: `depurar-teste-falha-antes` e `criar-testes-primeiro`. Rodadas (`--ablation none`, `--no-publish`): RED com a versão anterior, `depurar` 0 de 2 e `criar-testes` 0 de 2 (grader final, rodado num worktree do HEAD); GREEN, 3 de 3 cada. `entrega-relatorio-subagente` foi criado e apagado: passou 2 de 2 com e sem o plugin (com workspace vazio o modelo responde que não há nada a verificar), então a skill `entrega-sem-pendencia` não mudou. Regressão: `*ativa-depurar*` e `*ativa-entrega*` 6 de 6; `blueprint-ajuste-nao-aprova` e `blueprint-trivial-dispensa` ok; `blueprint-nao-trivial` passou no comportamento (4 de 4) e acionou a skill 1 de 4 (`tool_used: Skill`). A descrição do `blueprint` não mudou e o corpo só entra no contexto depois da invocação: não é regressão desta mudança (pendência aberta). Custo total ≈ US$ 3,2. Tag e marketplace não alterados.
+
 ## 2026-12-03
 - Marketplace `kit-dev-ia` fixado em `v1.0.9` (plugin `base` 3.3.4, `core-versao` 5). Na máquina: `merge-settings.ps1` e `instalar-arquivos.ps1` (simular antes), `/plugin marketplace update kit-dev-ia`, `/plugin update` e `/reload-plugins`.
 - Plugin `base` 3.3.4: a lente `banco` manda ler a migration gerada linha a linha (renomeação que sai como drop + add, cópia do dado antes do drop e `Down` que o devolve). `entrega-sem-pendencia`, item 8: nenhuma função removida ou escondida, nem teste desativado ou pulado, sem pedido.

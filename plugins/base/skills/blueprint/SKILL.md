@@ -16,7 +16,7 @@ Atividade: `$ARGUMENTS` (invocação automática: a demanda atual). Atividade gr
    - Linha de status logo abaixo do título: `` `Status: RASCUNHO v1` `` (valores: `RASCUNHO vN` → `APROVADO vN (AAAA-MM-DD)` → `EM ANDAMENTO` → `CONCLUÍDO` | `PARCIAL`). Blueprint antigo sem a linha = `RASCUNHO`.
    - **Blueprint:** o que será feito, decisões técnicas (e alternativas descartadas), causa raiz se for bug, arquivos afetados, configuração nova que precisa chegar ao servidor antes do deploy.
    - **Requisitos não funcionais:** percorrer a [lista](requisitos.md) e marcar cada item como *se aplica* (com o critério) ou *não se aplica* (uma linha com o motivo). Nunca omitir a lista.
-   - **Checklist:** cada arquivo/componente a criar ou alterar, marcável (`- [ ]`), incluindo testes e documentação.
+   - **Checklist:** cada arquivo/componente a criar ou alterar, marcável (`- [ ]`), incluindo testes e documentação; item que muda código diz o teste ou comando que o prova.
    - **Use cases:** no mínimo 5 — caminho feliz, bordas, erros (entrada inválida, permissão, concorrência/replay quando houver).
    - **Histórico:** uma linha por versão (`vN (data): o que mudou`).
    - **Resultado:** deixar a seção vazia com os campos "Entregue", "Commits", "Pendências", "Lições" — preenchida ao final da atividade.
@@ -28,10 +28,11 @@ Atualizar o mesmo arquivo: `RASCUNHO v(N+1)`, linha no **Histórico**, rodar de 
 ## C. Aprovado → implementar
 1. Status `APROVADO vN (data)` e, ao começar, `EM ANDAMENTO`.
 2. Implementar só o que está no checklist, marcando `- [x]` à medida que cada item termina (o arquivo é o estado para retomar depois de `/clear`).
-3. **Desvio:** arquivo, decisão ou risco não previsto → parar, criar `RASCUNHO v(N+1)` com o motivo no Histórico e pedir aprovação só do trecho que mudou. O que já estava aprovado e não foi afetado segue.
+3. **Revisão por tarefa (opcional; só se o usuário pedir ou com itens grandes e independentes):** por item, `implementer-sonnet` implementa e o `revisor` (lente `qualidade`, com o item do blueprint como critério) lê o **diff**, sem confiar no relatório. Um implementador por vez; marcar o item só depois da revisão.
+4. **Desvio:** arquivo, decisão ou risco não previsto → parar, criar `RASCUNHO v(N+1)` com o motivo no Histórico e pedir aprovação só do trecho que mudou. O que já estava aprovado e não foi afetado segue.
 
 ## D. Retomada
-Blueprint `APROVADO`/`EM ANDAMENTO` encontrado numa nova sessão: ler o arquivo e continuar pelos itens desmarcados do checklist, sem pedir aprovação de novo (salvo desvio, passo C.3).
+Blueprint `APROVADO`/`EM ANDAMENTO` encontrado numa nova sessão: ler o arquivo e continuar pelos itens desmarcados do checklist, sem pedir aprovação de novo (salvo desvio, passo C.4).
 
 ## E. Avaliação de brechas (antes de declarar pronto)
 1. Para cada use case e cada item do checklist: **coberto** (prova: `arquivo:linha`, teste ou saída de comando) ou **não coberto**.
