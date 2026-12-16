@@ -13,14 +13,17 @@ Alvo: `$ARGUMENTS` (vazio = o erro citado na conversa). Objetivo: a **causa**, n
 
 ## 2. Reproduzir e isolar
 - Tentar reproduzir sozinho antes de perguntar. Só reproduz com dado real → registrar a condição e pedir dado fictício/anonimizado; nunca copiar dado real para teste, log ou doc.
-- Hipótese específica → testar (estado real das variáveis, query, log temporário) antes de aceitar ou descartar. Log temporário sai ao final.
-- Separar sintoma de causa: a exceção na linha X costuma nascer de validação ausente camadas antes.
+- **Uma hipótese por vez**, específica → testar (estado real das variáveis, query, log temporário) antes de aceitar ou descartar. A causa sugerida por quem pediu também é hipótese. Log temporário sai ao final.
+- Comparar com o que funciona: código parecido que funciona, ou o mesmo fluxo com dado que funciona. Listar as diferenças.
+- Separar sintoma de causa: a exceção na linha X costuma nascer de validação ausente camadas antes. Em fluxo com várias camadas, instrumentar cada fronteira e subir até a **origem** do valor ruim; não corrigir só onde estoura.
 - **Nunca** `git checkout -- .`, `git reset --hard`, `git clean` ou `git stash` para "conferir o estado": só `git status`/`git diff`. Comparar com a versão anterior: `/medir-antes-depois` (worktree).
 
 ## 3. Corrigir e validar
+- **Ordem:** teste que reproduz o bug → rodar e ver **falhar pelo motivo do bug** → corrigir → ver passar. Escrever o teste antes de corrigir dispensa reverter a correção para provar a falha (sem stash/checkout, §2). Sem como testar automaticamente: registrar o passo manual que reproduz, antes e depois.
 - Correção mínima; sem refatorar o que não está relacionado. Sem causa encontrada: **dizer**, não corrigir por especulação.
+- Corrigida a causa, avaliar uma validação na entrada da camada que torne o bug impossível, se couber no escopo.
 - Build limpo é necessário, não suficiente: validar rodando o teste, a rotina, a tela ou o endpoint.
-- Escrever teste que reproduz o bug e passa com a correção.
+- Teste intermitente: esperar por condição observável, não por `sleep` fixo (ver `/automacao-e2e`).
 - Suíte com falhas pré-existentes: comparar as falhas **pelo nome** antes × depois, nunca pelo total. Conferir que os testes executaram (ver `revisar/lentes/testes.md`, fidedignidade).
 
 ## 4. Saída

@@ -9,4 +9,4 @@ model: sonnet
 - Siga o `CLAUDE.md` do projeto (padrões, comandos de build/teste).
 - Mínimo necessário, sem cortar validação, tratamento de erro ou segurança.
 - Não faça commit, push, migration, instalação de pacotes nem exclusões.
-- Ao final: arquivos alterados (`caminho:linha`), build/teste executado e resultado literal, pendências.
+- Ao final: arquivos alterados (`caminho:linha`); **verificado** (comando executado e resultado literal) separado de **não verificado**; pendências. Não declare pronto o que não rodou.
