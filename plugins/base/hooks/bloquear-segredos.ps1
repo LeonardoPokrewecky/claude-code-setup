@@ -1,5 +1,5 @@
 ﻿# Hook PreToolUse (Bash/PowerShell): bloqueia comando que referencia arquivo de segredo e pede confirmação
-# para comando que altera a configuração do Claude Code ou esconde o alvo (base64, curinga, rede), chama o instalador, lê variável de ambiente com nome de segredo ou apaga dados com Docker/EF (down, volume rm/prune, system prune, database drop/update).
+# para comando que altera a configuração do Claude Code ou esconde o alvo (base64, curinga, rede), chama o instalador, lê variável de ambiente com nome de segredo, apaga dados com Docker/EF (down, volume rm/prune, system prune, database drop/update), publica pacote/imagem ou muda infraestrutura, ou descarta alteração com git checkout/switch.
 # O deny de Read/Edit/Write no settings.json não cobre cat/type/Get-Content/redirecionamento via shell; este hook fecha
 # essa brecha.
 # Entrada: JSON do Claude Code no stdin. Saída: exit 2 + motivo no stderr bloqueia; JSON "ask" no stdout pede
@@ -34,6 +34,8 @@ try {
     else {
         $entrada = $texto | ConvertFrom-Json
         $comando = [string]$entrada.tool_input.command
+        $pastaAtual = [string]$entrada.cwd
+        $ferramentaAtual = [string]$entrada.tool_name
     }
 } catch { $falhaEntrada = $true }
 # Falha fechada: sem entrada legível o comando não foi verificado; pede confirmação (sem ecoar a entrada).
@@ -73,8 +75,27 @@ $padroes = @(
     '(?<![\w.-])\.config[/\\]gh(?=$|[^\w.-])'
 )
 
+# Opções entre o programa e o subcomando (kubectl -n prod apply): só opção com valor opcional, na mesma linha e sem
+# passar de um comando para outro ("npm run build && dotnet publish" não é "npm publish").
+$op = '(-[^\s;&|]+[ \t]+([^-\s;&|][^\s;&|]*[ \t]+)?)*'
+$publica = '(^|[\s;&|(])(' + (@(
+    "docker(\.exe)?[ \t]+$op((compose|image|manifest)[ \t]+$op)?push",
+    "docker(\.exe)?[ \t]+$op(buildx[ \t]+$op)?(build|bake)[ \t]+([^\s;&|]+[ \t]+)*--push",
+    "docker-compose(\.exe)?[ \t]+${op}push",
+    "(npm|pnpm)(\.cmd)?[ \t]+$op(un)?publish",
+    "yarn(\.cmd)?[ \t]+$op(workspace[ \t]+[^\s;&|]+[ \t]+)?(npm[ \t]+$op)?publish",
+    "dotnet(\.exe)?[ \t]+nuget[ \t]+(push|delete)",
+    "nuget(\.exe)?[ \t]+push",
+    "(terraform|tofu)(\.exe)?[ \t]+$op(apply|destroy|import|state[ \t]+(rm|mv|push))",
+    "kubectl(\.exe)?[ \t]+$op(apply|delete|create|replace|patch|edit|scale|set|drain|rollout[ \t]+$op(restart|undo))",
+    "helm(\.exe)?[ \t]+$op(install|upgrade|uninstall|rollback)",
+    "supabase(\.exe)?[ \t]+$op(db[ \t]+$op(push|reset)|functions[ \t]+${op}deploy)"
+) -join '|') + ')(?=$|[\s;&|)])'
+
 # Não bloqueiam (há uso legítimo), pedem confirmação ao usuário pela própria interface do Claude Code.
 $padroesConfirmar = @(
+    # As regras "ask" nativas casam por prefixo; aqui entram também as formas com opção antes do subcomando.
+    @{ Padrao = $publica; Motivo = 'publica pacote ou imagem, ou muda infraestrutura' },
     @{ Padrao = '\.claude[/\\](settings[\w.-]*|hooks|agents|skills|commands|CLAUDE\.md)(?=$|[^\w.-])'; Motivo = 'o comando cita configuração, hook, agente ou skill do Claude Code (pode alterar as proteções)' },
     @{ Padrao = '(^|[\s;&|(])(cd|sl|Set-Location|pushd|Push-Location)\s+\S*\.claude(?=$|[\s/\\;&|)])'; Motivo = 'entra na pasta .claude (caminho relativo depois escapa das demais regras)' },
     # -Co* cobre abreviação de parâmetro (-Conf, -Co); o único parâmetro desses scripts que começa com "Co" é -Confirmar.
@@ -127,6 +148,106 @@ function Test-Curinga([string]$texto) {
     $null
 }
 
+# Caminho de $nome a partir de $base; '' quando não dá para saber (variável, ~, base desconhecida).
+function Resolve-Pasta([string]$base, [string]$nome) {
+    if (-not $nome -or $nome -match '[$~*?%]') { return '' }
+    if ($env:OS -eq 'Windows_NT' -and $nome -match '^/([A-Za-z])(/.*)?$') { $nome = $Matches[1] + ':/' + "$($Matches[2])".TrimStart('/') }
+    try {
+        if ([IO.Path]::IsPathRooted($nome)) { return $nome }
+        if (-not $base) { return '' }
+        return [IO.Path]::Combine($base, $nome)
+    } catch { return '' }
+}
+
+# O único nome de "git checkout <nome>" é arquivo ou pasta (descarta alteração) e não branch, tag ou commit?
+function Test-NomeDeArquivo([string]$pasta, [string]$nome) {
+    if ($nome -match '^:|[*?\[]') { return $true }          # pathspec mágico ou curinga: nunca é branch
+    if ($nome.Contains('$')) { return $false }              # variável: não dá para saber (limitação no README)
+    $caminho = Resolve-Pasta $pasta $nome
+    if (-not $pasta -or -not [IO.Directory]::Exists($pasta) -or -not $caminho) {
+        return $nome -match '^\.{1,2}([\\/]|$)|\\|/$|\.[A-Za-z]\w{0,9}$'    # sem pasta conhecida: decide pelo texto
+    }
+    if (-not ([IO.File]::Exists($caminho) -or [IO.Directory]::Exists($caminho))) { return $false }
+    # Mesmo nome para arquivo e branch: o Git troca de branch. Só consulta, não altera nada.
+    $ErrorActionPreference = 'Continue'    # no PowerShell 5.1 o stderr do git viraria exceção
+    try { $null = & git -C $pasta rev-parse --verify --quiet ($nome + '^{commit}') 2>$null } catch { return $true }
+    return $LASTEXITCODE -ne 0
+}
+
+# "git checkout arquivo" e "git switch -f" descartam alteração sem commit. O texto não separa arquivo de branch, então
+# a decisão olha o disco, na pasta do comando (cwd do hook, "cd" literal antes e git -C).
+function Test-DescarteGit([string]$texto, [string]$pasta, [string]$ferramenta) {
+    if ($texto -notmatch 'git') { return $false }
+    $limpo = $texto -replace '[\\`]\r?\n', ' ' -replace '[\d&*]?>{1,2}\s*(&\d|[^\s;&|()<>]+)', ' '    # continuação de linha e redirecionamento
+    $segmentos = New-Object Collections.ArrayList
+    $atual = New-Object Collections.Generic.List[string]
+    foreach ($m in [regex]::Matches($limpo, '(?<sep>[;&|()\r\n]+)|(?<tok>("[^"]*"|''[^'']*''|[^\s;&|()"''])+)')) {
+        if ($m.Groups['sep'].Success) {
+            [void]$segmentos.Add($atual.ToArray())
+            $atual = New-Object Collections.Generic.List[string]
+            foreach ($c in $m.Value.ToCharArray()) { if ($c -in [char]'(', [char]')') { [void]$segmentos.Add([string[]]@("`0$c")) } }
+        } else { $atual.Add(($m.Value -replace '["''`]', '')) }
+    }
+    [void]$segmentos.Add($atual.ToArray())
+
+    $pilha = New-Object Collections.Stack    # no Bash, o cd dentro de ( ) não vale depois do parêntese; no PowerShell vale
+    foreach ($seg in $segmentos) {
+        $tokens = @($seg | Where-Object { $_ -and $_ -notin '{', '}' })
+        if (-not $tokens.Count) { continue }
+        if ($tokens[0] -ceq "`0(") { $pilha.Push($pasta); continue }
+        if ($tokens[0] -ceq "`0)") {
+            if ($pilha.Count) { $anterior = $pilha.Pop(); if ($ferramenta -ne 'PowerShell') { $pasta = $anterior } }
+            continue
+        }
+        if ($tokens[0] -in 'cd', 'chdir', 'sl', 'Set-Location', 'pushd', 'Push-Location') {
+            $destino = @($tokens | Select-Object -Skip 1 | Where-Object { $_ -notmatch '^-' }) | Select-Object -Last 1
+            $pasta = Resolve-Pasta $pasta $destino
+            continue
+        }
+        if ($tokens[0] -in 'popd', 'Pop-Location') { $pasta = ''; continue }
+
+        $i = 0
+        while ($i -lt $tokens.Count -and $tokens[$i] -notmatch '(^|[\\/])git(\.exe)?$') { $i++ }
+        $porXargs = $i -gt 0 -and $i -lt $tokens.Count -and @($tokens[0..($i - 1)]) -contains 'xargs'
+        $i++
+        $onde = $pasta
+        while ($i -lt $tokens.Count -and $tokens[$i] -match '^-') {
+            if ($tokens[$i] -ceq '-C' -and $i + 1 -lt $tokens.Count) { $onde = Resolve-Pasta $onde $tokens[$i + 1]; $i += 2 }
+            elseif ($tokens[$i] -cin '-c', '--git-dir', '--work-tree', '--namespace') { $i += 2 }
+            else { $i++ }
+        }
+        if ($i -ge $tokens.Count) { continue }
+        $sub = $tokens[$i] -replace '\\', ''
+        if ($sub -cnotin 'checkout', 'switch') { continue }
+        $resto = @($tokens | Select-Object -Skip ($i + 1))
+
+        if ($sub -ceq 'switch') {
+            foreach ($a in $resto) {
+                if ($a -match '^#' -or $a -eq '--') { break }
+                if ($a -cmatch '^--force$|^--di|^-[dmqt]*f') { return $true }    # --force-create (-C) não é --force
+            }
+            continue
+        }
+
+        if ($porXargs) { return $true }    # os nomes vêm da entrada: lista de arquivos
+        $nomes = New-Object Collections.Generic.List[string]
+        $cria = $false
+        for ($k = 0; $k -lt $resto.Count; $k++) {
+            $a = $resto[$k]
+            if ($a -match '^#') { break }
+            if ($a -eq '--') { if ($k + 1 -lt $resto.Count) { return $true }; break }
+            if ($a -eq '-' -or $a -notmatch '^-') { $nomes.Add($a); continue }
+            if ($a -cmatch '^--(f|pa|ou|th)|^-[dlmqt]*[fp23]') { return $true }    # --force, --patch, --pathspec-*, --ours, --theirs
+            if ($a -cmatch '^--orphan|^-[dlmqt]*[bB]') { $cria = $true }
+            elseif ($a -ceq '--conflict') { $k++ }
+        }
+        if ($cria -or -not $nomes.Count) { continue }
+        if ($nomes.Count -gt 1) { return $true }    # git checkout HEAD arquivo, git checkout a.cs b.cs
+        if ($nomes[0] -ne '-' -and (Test-NomeDeArquivo $onde $nomes[0])) { return $true }
+    }
+    return $false
+}
+
 foreach ($t in $textos) {
     foreach ($p in $padroes) {
         if ($t -match $p) {
@@ -143,4 +264,5 @@ foreach ($t in $textos) {
     $parte = Test-Curinga $t
     if ($parte) { Write-Confirmar "curinga '$parte' pode alcançar arquivo de segredo" }
 }
+if (Test-DescarteGit $comando $pastaAtual $ferramentaAtual) { Write-Confirmar 'git checkout/switch que descarta alteração sem commit' }
 exit 0

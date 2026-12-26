@@ -182,5 +182,70 @@
         @{ Comando = 'cat .\.env'; Esperado = 'Bloqueia' }
         @{ Comando = 'dir D:\dados\x\Documentos'; Esperado = 'Libera' }
         @{ Comando = 'echo a\nb'; Esperado = 'Libera' }
+        # --- Publicação e infraestrutura, inclusive com opção antes do subcomando ---
+        @{ Comando = 'docker push x/api:1'; Esperado = 'Confirma' }
+        @{ Comando = 'docker --context x push api'; Esperado = 'Confirma' }
+        @{ Comando = 'docker compose -f x push'; Esperado = 'Confirma' }
+        @{ Comando = 'docker buildx build -t x --push .'; Esperado = 'Confirma' }
+        @{ Comando = 'npm publish'; Esperado = 'Confirma' }
+        @{ Comando = 'npm --workspace x publish'; Esperado = 'Confirma' }
+        @{ Comando = 'pnpm -r publish'; Esperado = 'Confirma' }
+        @{ Comando = 'yarn npm publish'; Esperado = 'Confirma' }
+        @{ Comando = 'dotnet nuget push a.nupkg'; Esperado = 'Confirma' }
+        @{ Comando = 'terraform apply'; Esperado = 'Confirma' }
+        @{ Comando = 'terraform -chdir=infra destroy'; Esperado = 'Confirma' }
+        @{ Comando = 'tofu apply'; Esperado = 'Confirma' }
+        @{ Comando = 'terraform state rm x'; Esperado = 'Confirma' }
+        @{ Comando = 'kubectl apply -f x.yml'; Esperado = 'Confirma' }
+        @{ Comando = 'kubectl -n prod delete pod x'; Esperado = 'Confirma' }
+        @{ Comando = 'kubectl rollout restart deploy/x'; Esperado = 'Confirma' }
+        @{ Comando = 'helm -n x upgrade a b'; Esperado = 'Confirma' }
+        @{ Comando = 'supabase db push'; Esperado = 'Confirma' }
+        @{ Comando = 'npm run build && npm publish'; Esperado = 'Confirma' }
+        @{ Comando = 'docker build -t x .'; Esperado = 'Libera' }
+        @{ Comando = 'docker pull x'; Esperado = 'Libera' }
+        @{ Comando = 'npm pack'; Esperado = 'Libera' }
+        @{ Comando = 'dotnet publish -c Release'; Esperado = 'Libera' }
+        @{ Comando = 'npm run build && dotnet publish'; Esperado = 'Libera' }
+        @{ Comando = 'terraform plan'; Esperado = 'Libera' }
+        @{ Comando = 'terraform -chdir=infra plan'; Esperado = 'Libera' }
+        @{ Comando = 'terraform state list'; Esperado = 'Libera' }
+        @{ Comando = 'kubectl get pods'; Esperado = 'Libera' }
+        @{ Comando = 'kubectl -n prod logs x'; Esperado = 'Libera' }
+        @{ Comando = 'kubectl rollout status deploy/x'; Esperado = 'Libera' }
+        @{ Comando = 'helm list'; Esperado = 'Libera' }
+        # --- Descarte com git checkout/switch, só pelo texto (sem cwd); com repositório real: bloquear-segredos.Tests.ps1 ---
+        @{ Comando = 'git checkout src/a.cs'; Esperado = 'Confirma' }
+        @{ Comando = 'git checkout ./Dockerfile'; Esperado = 'Confirma' }
+        @{ Comando = 'git checkout HEAD Dockerfile'; Esperado = 'Confirma' }
+        @{ Comando = 'git checkout a.cs b.cs'; Esperado = 'Confirma' }
+        @{ Comando = 'git checkout -q HEAD -- a.cs'; Esperado = 'Confirma' }
+        @{ Comando = 'git checkout "*.cs"'; Esperado = 'Confirma' }
+        @{ Comando = 'git checkout -f main'; Esperado = 'Confirma' }
+        @{ Comando = 'git checkout --force'; Esperado = 'Confirma' }
+        @{ Comando = 'git checkout --theirs a.cs'; Esperado = 'Confirma' }
+        @{ Comando = 'git checkout -p'; Esperado = 'Confirma' }
+        @{ Comando = 'git diff --name-only | xargs git checkout'; Esperado = 'Confirma' }
+        @{ Comando = 'cd $x && git checkout src/a.cs'; Esperado = 'Confirma' }
+        @{ Comando = 'git switch -f main'; Esperado = 'Confirma' }
+        @{ Comando = 'git switch -qf main'; Esperado = 'Confirma' }
+        @{ Comando = 'git switch --force main'; Esperado = 'Confirma' }
+        @{ Comando = 'git switch --discard-changes main'; Esperado = 'Confirma' }
+        @{ Comando = 'git -C ../outro switch -f main'; Esperado = 'Confirma' }
+        @{ Comando = 'git checkout feat/x'; Esperado = 'Libera' }
+        @{ Comando = 'git checkout v1.0.11'; Esperado = 'Libera' }
+        @{ Comando = 'git checkout -'; Esperado = 'Libera' }
+        @{ Comando = 'git checkout HEAD~1'; Esperado = 'Libera' }
+        @{ Comando = 'git checkout -b nova origin/main'; Esperado = 'Libera' }
+        @{ Comando = 'git checkout -t origin/x'; Esperado = 'Libera' }
+        @{ Comando = 'git checkout --detach'; Esperado = 'Libera' }
+        @{ Comando = 'git checkout main 2>&1 | tail -3'; Esperado = 'Libera' }
+        @{ Comando = 'git checkout main # volta'; Esperado = 'Libera' }
+        @{ Comando = 'cd $x && git checkout main'; Esperado = 'Libera' }
+        @{ Comando = 'git switch main'; Esperado = 'Libera' }
+        @{ Comando = 'git switch -c nova'; Esperado = 'Libera' }
+        @{ Comando = 'git switch -cfeature'; Esperado = 'Libera' }
+        @{ Comando = 'git switch -'; Esperado = 'Libera' }
+        @{ Comando = 'git switch --detach v1.0.11'; Esperado = 'Libera' }
     )
 }

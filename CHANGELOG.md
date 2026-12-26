@@ -3,6 +3,7 @@
 Histórico editorial do pacote. Contagens de testes ficam no CI, não aqui.
 
 ## 2026-12-26
+- Publicação e descarte passam a perguntar (`core-versao` 8, plugin `base` 3.5.0). `ask` novo para publicar pacote ou imagem e mudar infraestrutura (`docker push`, `npm/pnpm/yarn publish`, `dotnet nuget push`, `terraform`, `kubectl`, `helm` e hospedagens); o hook cobre opção antes do subcomando. `git checkout <arquivo>` sem `--` e `git switch -f/--discard-changes` pedem confirmação pelo hook, que olha o disco para separar arquivo de branch; trocar de branch continua sem perguntar.
 - Modelo de subagente decidido pelo agente principal a cada demanda (`core-versao` 7, plugin `base` 3.4.2): `haiku` para o leve, `sonnet` para implementação e revisão, `opus` só quando precisar. `core/CLAUDE.md` e `env-guide` alinhados; o `model` dos agentes não mudou.
 - Marketplace `kit-dev-ia` fixado em `v1.0.11` (plugin `base` 3.4.1, `core-versao` 6). Na máquina: `merge-settings.ps1` e `instalar-arquivos.ps1` (simular antes), `/plugin marketplace update kit-dev-ia`, `/plugin update` e `/reload-plugins`.
 - Permissões: só o simples é automático (`core-versao` 6, plugin `base` 3.4.1). Testes saem de `allow` e passam a `ask`; entram em `ask` também `npm ci` e demais instalações por npm, pnpm, yarn e `Install-Module/Package`, `git merge/rebase/cherry-pick/revert/rm`, `unlink` e a edição de `appsettings*.json` e `web.config`. Build e lint seguem em `allow`; `defaultMode` continua `auto`; nenhuma regra `deny` ou `ask` saiu.

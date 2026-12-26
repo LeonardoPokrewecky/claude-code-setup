@@ -177,6 +177,23 @@ Describe 'Core e settings' {
         }
     }
 
+    It 'publicação, infraestrutura e descarte com força pedem confirmação; trocar de branch não (Bash e PowerShell)' {
+        $ask = @((Read-Json (Join-Path $raiz 'core/settings.merge.json')).permissions.ask)
+        $cmds = 'docker push:*', 'docker compose push:*', 'docker-compose push:*', 'npm publish:*', 'npm unpublish:*', 'pnpm publish:*',
+                'yarn publish:*', 'yarn npm publish:*', 'dotnet nuget push:*', 'dotnet nuget delete:*', 'nuget push:*', 'terraform apply:*',
+                'terraform destroy:*', 'terraform import:*', 'terraform state rm:*', 'terraform state mv:*', 'terraform state push:*', 'tofu apply:*',
+                'tofu destroy:*', 'kubectl apply:*', 'kubectl delete:*', 'kubectl create:*', 'kubectl replace:*', 'kubectl patch:*',
+                'kubectl edit:*', 'kubectl scale:*', 'kubectl set:*', 'kubectl rollout restart:*', 'kubectl rollout undo:*', 'kubectl drain:*',
+                'helm install:*', 'helm upgrade:*', 'helm uninstall:*', 'helm rollback:*', 'npm run deploy*', 'npm run release*',
+                'npm run publish*', 'ng deploy:*', 'supabase db push:*', 'supabase db reset:*', 'supabase functions deploy:*', 'vercel:*',
+                'netlify deploy:*', 'firebase deploy:*', 'wrangler deploy:*', 'gh workflow run:*', 'git checkout -f:*', 'git checkout --force:*',
+                'git switch -f:*', 'git switch --force:*', 'git switch --discard-changes:*'
+        foreach ($c in $cmds) {
+            foreach ($ferramenta in 'Bash', 'PowerShell') { $ask | Should -Contain "$ferramenta($c)" -Because "$c deve pedir confirmação" }
+        }
+        ($ask -match '\(git (checkout|switch)(:| )?\*\)') | Should -BeNullOrEmpty -Because 'trocar de branch não pergunta; o hook separa arquivo de branch'
+    }
+
     It 'ações que alteram um PR pelo gh pedem confirmação (Bash e PowerShell)' {
         $ask = @((Read-Json (Join-Path $raiz 'core/settings.merge.json')).permissions.ask)
         foreach ($acao in 'merge', 'review', 'comment', 'close', 'edit', 'ready') {

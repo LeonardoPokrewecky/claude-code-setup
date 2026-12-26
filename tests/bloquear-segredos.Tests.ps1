@@ -184,3 +184,57 @@ Describe 'Hook bloquear-segredos' {
         } finally { Remove-Item -LiteralPath $copia -Force }
     }
 }
+
+Describe 'git checkout/switch num repositório real' {
+    BeforeAll {
+        $script:repo = New-PastaTemporariaDeTeste
+        $ErrorActionPreference = 'Continue'    # no PowerShell 5.1 o stderr do git viraria exceção
+        New-Item -ItemType Directory -Path (Join-Path $script:repo 'src'), (Join-Path $script:repo 'docs') | Out-Null
+        foreach ($f in 'src/a.cs', 'docs/x.md', 'Dockerfile') { [IO.File]::WriteAllText((Join-Path $script:repo $f), 'x') }
+        $g = '-C', $script:repo, '-c', 'user.name=teste', '-c', 'user.email=teste@exemplo.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false'
+        & git @g init -q 2>&1 | Out-Null
+        & git @g add . 2>&1 | Out-Null
+        & git @g commit -q -m inicial 2>&1 | Out-Null
+        foreach ($b in 'docs', 'feat/x', 'release/1.x') { & git @g branch $b 2>&1 | Out-Null }
+        & git @g tag v1.0.11 2>&1 | Out-Null
+        & git @g rev-parse --verify --quiet 'release/1.x' 2>&1 | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw 'repositório de teste não foi criado' }
+    }
+    AfterAll { Remove-Item -LiteralPath $script:repo -Recurse -Force -ErrorAction SilentlyContinue }
+
+    It '<Esperado>: <Comando>' -ForEach @(
+        @{ Comando = 'git checkout src/a.cs'; Esperado = 'Confirma' }
+        @{ Comando = 'git checkout Dockerfile'; Esperado = 'Confirma' }      # sem extensão: só o disco diz
+        @{ Comando = 'git checkout src'; Esperado = 'Confirma' }
+        @{ Comando = 'git checkout src/'; Esperado = 'Confirma' }
+        @{ Comando = 'cd src && git checkout a.cs'; Esperado = 'Confirma' }
+        @{ Comando = 'git -C src checkout a.cs'; Esperado = 'Confirma' }
+        @{ Comando = 'cd "<repo>/src"; git checkout a.cs'; Esperado = 'Confirma' }
+        @{ Comando = 'git checkout docs'; Esperado = 'Libera' }              # branch e pasta com o mesmo nome: troca de branch
+        @{ Comando = 'git checkout docs/x.md'; Esperado = 'Confirma' }
+        @{ Comando = 'git checkout release/1.x'; Esperado = 'Libera' }       # parece extensão, mas é branch
+        @{ Comando = 'git checkout feat/x'; Esperado = 'Libera' }
+        @{ Comando = 'git checkout v1.0.11'; Esperado = 'Libera' }
+        @{ Comando = 'git checkout -b Dockerfile'; Esperado = 'Libera' }
+        @{ Comando = 'cd src && git checkout feat/x'; Esperado = 'Libera' }
+        @{ Comando = 'git switch docs'; Esperado = 'Libera' }
+        # cd dentro de ( ): no Bash só vale ali dentro
+        @{ Comando = '(cd src && ls); git checkout Dockerfile'; Esperado = 'Confirma' }
+        @{ Comando = '(cd src && git checkout a.cs)'; Esperado = 'Confirma' }
+        @{ Comando = '(cd src && ls); git checkout feat/x'; Esperado = 'Libera' }
+        @{ Comando = 'ls); git checkout feat/x'; Esperado = 'Libera' }
+    ) {
+        $r = Invoke-Hook -Comando $Comando.Replace('<repo>', ($script:repo -replace '\\', '/')) -Cwd $script:repo
+        $r.Resultado | Should -Be $Esperado -Because "saída: $($r.Saida) $($r.Erro)"
+    }
+
+    It 'no PowerShell, o cd dentro de ( ) continua valendo depois' {
+        (Invoke-Hook -Comando '(cd src); git checkout a.cs' -Cwd $script:repo -Ferramenta PowerShell).Resultado | Should -Be 'Confirma'
+    }
+
+    It 'cwd inexistente decide pelo texto, sem erro' {
+        $fora = Join-Path $script:repo 'nao-existe'
+        (Invoke-Hook -Comando 'git checkout src/a.cs' -Cwd $fora).Resultado | Should -Be 'Confirma'
+        (Invoke-Hook -Comando 'git checkout main' -Cwd $fora).Resultado | Should -Be 'Libera'
+    }
+}

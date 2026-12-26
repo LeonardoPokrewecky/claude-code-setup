@@ -30,11 +30,16 @@ function Invoke-Hook {
         # Remove a variável OS (Windows_NT) do ambiente: simula Linux/WSL, onde o Git Bash não a define.
         [switch]$SemOS,
         # Raiz alternativa do plugin (pasta que contém hooks/), ex.: cópia temporária sem o bloquear-segredos.ps1.
-        [string]$RaizPlugin
+        [string]$RaizPlugin,
+        # Pasta do comando (campo cwd que o Claude Code envia ao hook).
+        [string]$Cwd,
+        [string]$Ferramenta = 'Bash'
     )
     $padrao = if ($IsLinux -or $IsMacOS) { 'pwsh' } else { 'powershell' }
     $shell = if ($env:HOOK_SHELL) { $env:HOOK_SHELL } else { $padrao }
-    $entrada = @{ hook_event_name = 'PreToolUse'; tool_name = 'Bash'; tool_input = @{ command = $Comando } } | ConvertTo-Json -Compress
+    $dados = @{ hook_event_name = 'PreToolUse'; tool_name = $Ferramenta; tool_input = @{ command = $Comando } }
+    if ($Cwd) { $dados.cwd = $Cwd }
+    $entrada = $dados | ConvertTo-Json -Compress
     $utf8 = New-Object Text.UTF8Encoding $false
 
     $psi = New-Object Diagnostics.ProcessStartInfo
