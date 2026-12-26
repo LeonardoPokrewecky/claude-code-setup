@@ -3,6 +3,7 @@
 Histórico editorial do pacote. Contagens de testes ficam no CI, não aqui.
 
 ## 2026-12-26
+- Marketplace `kit-dev-ia` fixado em `v1.0.11` (plugin `base` 3.4.1, `core-versao` 6). Na máquina: `merge-settings.ps1` e `instalar-arquivos.ps1` (simular antes), `/plugin marketplace update kit-dev-ia`, `/plugin update` e `/reload-plugins`.
 - Permissões: só o simples é automático (`core-versao` 6, plugin `base` 3.4.1). Testes saem de `allow` e passam a `ask`; entram em `ask` também `npm ci` e demais instalações por npm, pnpm, yarn e `Install-Module/Package`, `git merge/rebase/cherry-pick/revert/rm`, `unlink` e a edição de `appsettings*.json` e `web.config`. Build e lint seguem em `allow`; `defaultMode` continua `auto`; nenhuma regra `deny` ou `ask` saiu.
 - `core/CLAUDE.md`: lista do que faz sem perguntar e do que pergunta antes; blueprint pelo **risco** da mudança, não pelo tamanho; testes só com ok (skills `blueprint`, `env-guide` e `desenvolvimento-de-interfaces` alinhadas); entre global e projeto vale a regra mais restritiva.
 - Limites: alteração fora da pasta do projeto, teste ou exclusão por script próprio e `git -C pasta merge` não têm regra que garanta a pergunta; dependem da instrução e do classificador do auto mode.
