@@ -18,7 +18,7 @@
 | `alterar-dados` | só `/alterar-dados` | Planeja e executa alteração de dados em banco (update em massa, backfill, correção de legado, varredura multi-tenant) com backup, dry-run e regra canário. Só roda com /alterar-dados <o que mudar e onde>. |
 | `autenticacao-e-sessao` | automática + `/autenticacao-e-sessao` | Decide e revisa autenticação e sessão (cookie/BFF, JWT com refresh, OIDC); use ao implementar ou mudar login, token ou sessão. |
 | `automacao-e2e` | só `/automacao-e2e` | Planeja e escreve testes de interface ponta a ponta estáveis (seletores, esperas, dados sintéticos, isolamento, evidência por caso), com opções de ferramenta. Executa só em ambiente local/homologação. Só roda com /automacao-e2e [fluxo ou caminho]. |
-| `blueprint` | automática + `/blueprint` | Planeja antes de alteração não trivial: grava o blueprint, abre no navegador e para até o usuário aprovar. Use antes de implementar, ou com /blueprint <atividade>. |
+| `blueprint` | automática + `/blueprint` | Planeja antes de alteração arriscada (banco, login, API, segredos, dados, arquitetura, config global): grava o blueprint, abre no navegador e para até o usuário aprovar. Também com /blueprint. |
 | `comandos` | só `/comandos` | Lista os comandos do pacote com um resumo de cada um. Aceita um texto para filtrar. Só roda com /comandos [filtro]. |
 | `componentes-e-estados` | só `/componentes-e-estados` | Projeta componentes de interface reutilizáveis com variantes, estados de interação (hover, foco, ativo, desabilitado, erro) e os estados de tela (carregando, vazio, erro, sucesso, parcial), com acessibilidade. Só roda com /componentes-e-estados [componente ou tela]. |
 | `comunicacao-de-status` | só `/comunicacao-de-status` | Redige relatório de andamento objetivo e fiel ao que aconteceu (feito, em andamento, bloqueios, riscos, decisões necessárias, próximos passos), para equipe ou cliente. Só roda com /comunicacao-de-status [período ou destinatário]. |
@@ -90,7 +90,7 @@ Hook: `PreToolUse` (matcher `Bash|PowerShell`) → `if [ "$OS" = "Windows_NT" ] 
 
 ## Permissões (`core/settings.merge.json`)
 
-Modelo `sonnet`, advisor `opus`. Regras: 32 allow, 200 ask, 58 deny. Política por classe de operação: README, seção Permissões.
+Modelo `sonnet`, advisor `opus`. Regras: 12 allow, 258 ask, 58 deny. Política por classe de operação: README, seção Permissões.
 
 ## Perfis (`profiles/`, `merge-settings.ps1 -Perfil <nome>`)
 

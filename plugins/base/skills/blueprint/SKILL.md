@@ -1,6 +1,6 @@
 ---
 name: blueprint
-description: Planeja antes de alteração não trivial: grava o blueprint, abre no navegador e para até o usuário aprovar. Use antes de implementar, ou com /blueprint <atividade>.
+description: Planeja antes de alteração arriscada (banco, login, API, segredos, dados, arquitetura, config global): grava o blueprint, abre no navegador e para até o usuário aprovar. Também com /blueprint.
 argument-hint: <descrição da atividade>
 ---
 
@@ -40,6 +40,6 @@ Blueprint `APROVADO`/`EM ANDAMENTO` encontrado numa nova sessão: ler o arquivo 
 3. Brecha dentro do escopo aprovado → corrigir e provar. Fora do escopo → pendência com motivo; status `PARCIAL`.
 4. Rodar `/entrega-sem-pendencia` (ou o mesmo checklist) e preencher **Resultado**. Status `CONCLUÍDO` só sem pendência crítica.
 
-Diagnóstico puro (sem alterar código) não precisa de blueprint: registrar a conclusão no `CLAUDE.md` do projeto (se for armadilha ou decisão duradoura) ou no `.memory` (projeto sem Git). Alteração trivial também não (critério no `CLAUDE.md` global).
+Diagnóstico puro (sem alterar código) não precisa de blueprint: registrar a conclusão no `CLAUDE.md` do projeto (se for armadilha ou decisão duradoura) ou no `.memory` (projeto sem Git). Alteração sem risco também não, de qualquer tamanho (critério no `CLAUDE.md` global).
 
 Ver também: `/historias-de-usuario` (requisitos e critérios de aceite em linguagem de produto), `/priorizacao`, `/modelagem-dados`, `/integracoes`, `/escolha-de-banco-e-capacidade`, `/autenticacao-e-sessao` quando o desenho tocar esses temas.

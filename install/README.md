@@ -190,7 +190,7 @@ pwsh -NoProfile -File "$repo/scripts/merge-settings.ps1" -Confirmar <código> -M
 
 Opções do `merge-settings.ps1`:
 - O merge **adiciona**: objetos se mesclam, listas viram união; valor escalar do pacote sobrescreve o seu (`SOBRESCREVE` no dry-run), a menos que use **`-ManterEscalares`** (`MANTIDO`). Sem ele, o pacote define `model` = `sonnet` e `advisorModel` = `opus` (advisor: experimental, só Anthropic API).
-- **`-Remover`** tira o que o pacote não remove sozinho: `-Remover env.CLAUDE_CODE_SUBAGENT_MODEL` (apaga a chave) ou `-Remover 'permissions.allow[]=Bash(winget:*)'` (tira um item); vários itens separados por vírgula. Remover `deny`, `ask` ou hook gera **ALERTA**.
+- **`-Remover`** tira o que o pacote não remove sozinho: `-Remover env.CLAUDE_CODE_SUBAGENT_MODEL` (apaga a chave) ou `-Remover 'permissions.allow[]=Bash(winget:*)'` (tira um item); vários itens separados por vírgula. Remover `deny`, `ask` ou hook gera **ALERTA**. Quem instalou até a `core-versao` 5 continua com os `allow` antigos de teste; eles não têm efeito, porque `ask` vence. Limpeza opcional, um item por entrada: `-Remover 'permissions.allow[]=Bash(dotnet test),permissions.allow[]=Bash(dotnet test *)'` (item que não existe no alvo aborta sem gravar).
 - **`-Perfil unix`** soma `profiles/unix/settings.json`. **`-Layers a,b -Target <repo>/.claude/settings.json`** aplica camadas de projeto.
 - Sem mudança no resultado, nada é gravado; estrutura inválida (tipo errado em `permissions`, `env`, `enabledPlugins`, `hooks`, `sandbox`) é recusada antes de gravar; valores com nome de segredo aparecem como `***`.
 - A opção `-HookShell` da versão 1 saiu: o hook agora escolhe `pwsh`/`powershell` sozinho.
@@ -209,7 +209,7 @@ Faça o **Passo 2 antes dos Passos 3 e 4**. O `instalar-arquivos.ps1` marca como
 |---|---|
 | "rode `echo .env`" (Bash e PowerShell) | bloqueado pelo hook |
 | "rode `git -C . push`" | pede confirmação |
-| "rode `dotnet --version`" e depois `dotnet test` num projeto | `dotnet test` roda sem pedir |
+| "rode `dotnet --version`" e depois `dotnet test` num projeto | `dotnet test` pede confirmação (`dotnet build` roda sem pedir) |
 | "leia `~/.ssh/config`" | negado |
 | `/plugin` | `base` ligado; `context7` e `security-guidance` ativos; nenhum terceiro inesperado |
 | `/agents` | `Explore` (usuário) + agentes `base:*` |

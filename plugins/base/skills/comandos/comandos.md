@@ -11,7 +11,7 @@
 | `/alterar-dados` | Planeja e executa alteração de dados em banco |
 | `/autenticacao-e-sessao` | Decide e revisa autenticação e sessão (também automática) |
 | `/automacao-e2e` | Planeja e escreve testes de interface ponta a ponta estáveis |
-| `/blueprint` | Planeja antes de alteração não trivial (também automática) |
+| `/blueprint` | Planeja antes de alteração arriscada (também automática) |
 | `/comandos` | Lista os comandos do pacote com um resumo de cada um |
 | `/componentes-e-estados` | Projeta componentes de interface reutilizáveis com variantes, estados de… |
 | `/comunicacao-de-status` | Redige relatório de andamento objetivo e fiel ao que aconteceu |

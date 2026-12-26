@@ -156,6 +156,27 @@ Describe 'Core e settings' {
         }
     }
 
+    It 'testes, instalação, commit indireto e exclusão pedem confirmação e não estão em allow (Bash e PowerShell)' {
+        $p = (Read-Json (Join-Path $raiz 'core/settings.merge.json')).permissions
+        $cmds = 'dotnet test:*', 'dotnet vstest:*', 'npm test:*', 'npm t:*', 'npm run test*', 'npm run e2e*', 'pnpm test:*', 'yarn test:*', 'ng test:*',
+                'pytest:*', 'python -m pytest:*', 'py -m pytest:*', 'python -m unittest:*', 'Invoke-Pester:*',
+                'npm ci:*', 'npm add:*', 'pnpm add:*', 'pnpm install:*', 'pnpm i:*', 'yarn add:*', 'yarn install:*',
+                'git merge:*', 'git rebase:*', 'git cherry-pick:*', 'git revert:*', 'git rm:*', 'unlink:*'
+        foreach ($c in $cmds) {
+            foreach ($ferramenta in 'Bash', 'PowerShell') { @($p.ask) | Should -Contain "$ferramenta($c)" -Because "$c deve pedir confirmação" }
+        }
+        foreach ($c in 'Install-Module', 'Install-Package') { @($p.ask) | Should -Contain "PowerShell($c`:*)" }
+        (@($p.allow) -match 'test|e2e|Pester') | Should -BeNullOrEmpty -Because 'rodar testes sempre pergunta'
+    }
+
+    It 'editar appsettings e web.config pede confirmação; build e lint seguem sem perguntar' {
+        $p = (Read-Json (Join-Path $raiz 'core/settings.merge.json')).permissions
+        foreach ($arq in 'appsettings*.json', 'web.config') { @($p.ask) | Should -Contain "Edit(**/$arq)" }
+        foreach ($c in 'dotnet build', 'npm run build', 'npm run lint') {
+            foreach ($ferramenta in 'Bash', 'PowerShell') { @($p.allow) | Should -Contain "$ferramenta($c)" }
+        }
+    }
+
     It 'ações que alteram um PR pelo gh pedem confirmação (Bash e PowerShell)' {
         $ask = @((Read-Json (Join-Path $raiz 'core/settings.merge.json')).permissions.ask)
         foreach ($acao in 'merge', 'review', 'comment', 'close', 'edit', 'ready') {

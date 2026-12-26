@@ -6,7 +6,7 @@ argument-hint: "[criar | auditar | corrigir] [tela, rota ou caminho]"
 
 # Desenvolvimento de interfaces (orquestração)
 
-Alvo: `$ARGUMENTS`. Esta skill decide **o que** ativar; cada especialidade está no seu arquivo e só é lida quando entra no plano. Segue o fluxo do `CLAUDE.md` global (blueprint e aprovação para o que não é trivial; nada pronto sem build, teste e inspeção).
+Alvo: `$ARGUMENTS`. Esta skill decide **o que** ativar; cada especialidade está no seu arquivo e só é lida quando entra no plano. Segue o fluxo do `CLAUDE.md` global (blueprint e aprovação para o que é arriscado; nada pronto sem build, teste com ok do usuário e inspeção).
 
 ## 1. Modo
 | Modo | Quando | Regra |

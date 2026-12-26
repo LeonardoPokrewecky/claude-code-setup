@@ -2,6 +2,11 @@
 
 Histórico editorial do pacote. Contagens de testes ficam no CI, não aqui.
 
+## 2026-12-26
+- Permissões: só o simples é automático (`core-versao` 6, plugin `base` 3.4.1). Testes saem de `allow` e passam a `ask`; entram em `ask` também `npm ci` e demais instalações por npm, pnpm, yarn e `Install-Module/Package`, `git merge/rebase/cherry-pick/revert/rm`, `unlink` e a edição de `appsettings*.json` e `web.config`. Build e lint seguem em `allow`; `defaultMode` continua `auto`; nenhuma regra `deny` ou `ask` saiu.
+- `core/CLAUDE.md`: lista do que faz sem perguntar e do que pergunta antes; blueprint pelo **risco** da mudança, não pelo tamanho; testes só com ok (skills `blueprint`, `env-guide` e `desenvolvimento-de-interfaces` alinhadas); entre global e projeto vale a regra mais restritiva.
+- Limites: alteração fora da pasta do projeto, teste ou exclusão por script próprio e `git -C pasta merge` não têm regra que garanta a pergunta; dependem da instrução e do classificador do auto mode.
+
 ## 2026-12-16
 - Marketplace `kit-dev-ia` fixado em `v1.0.10` (plugin `base` 3.4.0, `core-versao` 5). Na máquina: `merge-settings.ps1` e `instalar-arquivos.ps1` (simular antes), `/plugin marketplace update kit-dev-ia`, `/plugin update` e `/reload-plugins`.
 - Plugin `base` 3.4.0 (ideias do `obra/superpowers`, sem instalar): `depurar` pede uma hipótese por vez, comparação com o que funciona, rastreio até a origem e teste que falha pelo motivo do bug **antes** da correção (sem stash para provar); `criar-testes --primeiro` escreve só o teste, mostra a falha esperada (compilação não conta) e para; `blueprint` exige no checklist o teste ou comando que prova cada item e ganha a revisão por tarefa opcional (`implementer-sonnet` + `revisor` lendo o diff); `implementer-sonnet` separa verificado de não verificado. README §9: regra de eval antes da edição.

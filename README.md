@@ -74,7 +74,7 @@ if (-not (Test-Path "$proj/CLAUDE.md")) { Copy-Item "$repo/project-templates/CLA
 - `.gitignore`: somar as linhas de `project-templates/gitignore.claude` que faltam (o `project-bootstrap` faz isso lendo em UTF-8).
 - Repositório de cliente em que o Claude não deve aparecer: em vez do `.gitignore`, somar `CLAUDE.md`, `CLAUDE.local.md` e `.claude/` ao `.git/info/exclude`.
 - **Documentação do projeto** (blueprints, relatório LGPD, handoff): as skills perguntam uma vez se fica **só local** (fora do repositório, padrão e obrigatório em projeto de cliente) ou **versionada no Git** do projeto (`docs/planejamento/`, só projeto próprio, para abrir em outro ambiente) e gravam a resposta na linha `Documentação:` do `CLAUDE.md`. Em ambos os casos, commit e push só a pedido.
-- **Blueprint com aprovação:** toda alteração não trivial começa por um blueprint (status `RASCUNHO vN`) aberto no navegador pelo `ver-blueprint.ps1`; o Claude só implementa depois de um "aprovado" explícito, marca o checklist durante a implementação (dá para retomar depois de `/clear`) e fecha com a avaliação de brechas. Trivial (1 arquivo, até ~20 linhas, sem banco, autenticação, contrato, segredos ou dados de usuário) dispensa. A regra fica no `core/CLAUDE.md`: depois de atualizar o pacote, rodar `/plugin update` e o `instalar-arquivos.ps1`. Um hook que bloqueie edição sem blueprint aprovado fica para depois, só se a regra falhar no uso real.
+- **Blueprint com aprovação:** toda alteração **arriscada** (banco, autenticação, contrato de API, segredos, dados de usuário, arquitetura, configuração global ou difícil de desfazer) começa por um blueprint (status `RASCUNHO vN`) aberto no navegador pelo `ver-blueprint.ps1`; o Claude só implementa depois de um "aprovado" explícito, marca o checklist durante a implementação (dá para retomar depois de `/clear`) e fecha com a avaliação de brechas. O resto dispensa, de qualquer tamanho: o critério é o risco. A regra fica no `core/CLAUDE.md`: depois de atualizar o pacote, rodar `/plugin update` e o `instalar-arquivos.ps1`. Um hook que bloqueie edição sem blueprint aprovado fica para depois, só se a regra falhar no uso real.
 - Camada `devcontainer` (copiar `.devcontainer/`): isolamento para Windows nativo ou código não confiável — validada com a CLI do devcontainer em 2026-11-14; **sem uso em projeto real**. A decisão por ambiente (hook, sandbox, contêiner, VM descartável, `ai-jail` como opção externa) está na seção "Isolamento por ambiente" da skill `env-guide`.
 
 ---
@@ -84,17 +84,18 @@ if (-not (Test-Path "$proj/CLAUDE.md")) { Copy-Item "$repo/project-templates/CLA
 | Classe | Política |
 |---|---|
 | Leitura e pesquisa | sem prompt (somente leitura nativos); **deny** de leitura de segredos (`.env`, chaves, `secrets/`, `appsettings` de ambiente real, credenciais em `~/.ssh`, `~/.aws`…) |
-| Edição | prompt nativo; **deny** em `~/.claude/settings*.json`, `hooks/`, `plugins/`; **ask** em CLAUDE.md, skills e agentes do usuário |
-| Build e testes | **allow**: `dotnet build/test`, `npm test`, `npm run build/test/lint`, `pytest` (Bash e PowerShell) |
-| Instalar dependências | **ask** (npm/pnpm/yarn dlx, npx, uvx, pip, dotnet add/tool, winget) |
+| Edição | no projeto, sem prompt (auto mode); fora dele, sem regra `ask` nativa: vale a instrução do `CLAUDE.md` e o classificador do auto mode, sem garantia; **deny** em `~/.claude/settings*.json`, `hooks/`, `plugins/`; **ask** em CLAUDE.md, skills e agentes do usuário, `appsettings*.json` e `web.config` (editar pelo shell não casa com a regra) |
+| Build e lint | **allow**: `dotnet build`, `npm run build/lint` (Bash e PowerShell) |
+| Testes | **ask**: `dotnet test/vstest`, `npm test`, `npm run test*/e2e*`, `pnpm/yarn test`, `ng test`, `pytest`, `python -m unittest`, `Invoke-Pester`. Limite: teste chamado por script próprio não casa com a regra; vale a instrução do `CLAUDE.md` |
+| Instalar dependências | **ask** (npm install/ci/add, pnpm/yarn add/install/dlx, npx, uvx, pip, dotnet add/tool, winget, Install-Module/Package) |
 | Banco de dados e Docker | **ask** para `docker compose down`, `docker volume rm/remove/prune`, `docker system prune`, `docker compose rm`, `docker container prune`, `docker rm -v` (só no hook) , `dotnet ef database drop/update` e `dotnet ef migrations remove` (sem a regra, o auto mode executou os quatro de Docker, 2026-12-01). A regra casa por prefixo; o hook cobre a forma com opção antes do subcomando (`docker compose -f x down -v`, `docker --context x volume rm`). Sem regra para `psql`/`mongosh` (o texto não distingue SELECT de DROP); `/alterar-dados` (backup + canário) e aprovação explícita. Limite: `docker exec ... psql -c "DROP ..."` passa |
-| Git | leitura nativa; **ask** para commit, push, fetch/pull/clone, reset --hard, clean, restore, checkout --, stash drop/clear, branch -D, remote add/set-url; o hook cobre `git -C`/`-c` |
+| Git | leitura nativa; **ask** para commit, push, merge, rebase, cherry-pick, revert, rm, fetch/pull/clone, reset --hard, clean, restore, checkout --, stash drop/clear, branch -D, remote add/set-url; o hook cobre `git -C`/`-c` (menos merge, rebase, cherry-pick, revert e rm) |
 | Publicação e rede | **ask** (gh api/gist/secret/release/repo create, ações em PR (gh pr merge/review/comment/close/edit/ready), curl, wget, ssh, scp, rsync, Invoke-WebRequest…) |
-| Destrutivas e código inline | **ask** (rm, del, mv, Remove-Item, Move-Item, `node -e`, `python -c`, `bash -c`, `pwsh -c`/`powershell -Command`, `cmd`, `iex`, `Start-Process`; o hook cobre `pwsh`/`powershell` com opção antes do `-c` e o `powershell` 5.1 sem `-File`); `pwsh`/`powershell -File`, `npm start` e `dotnet run` ficam com o auto mode (`defaultMode: auto`) |
+| Destrutivas e código inline | **ask** (rm, unlink, del, mv, Remove-Item, Move-Item, `node -e`, `python -c`, `bash -c`, `pwsh -c`/`powershell -Command`, `cmd`, `iex`, `Start-Process`; o hook cobre `pwsh`/`powershell` com opção antes do `-c` e o `powershell` 5.1 sem `-File`); `pwsh`/`powershell -File`, `npm start` e `dotnet run` ficam com o auto mode (`defaultMode: auto`) |
 
 As regras nativas dividem comandos compostos (`x && git push` pede confirmação). Nenhum modo de aprovação automática substitui esta política.
 
-**Risco aceito no Windows nativo:** build e teste liberados rodam scripts do projeto, que podem ler segredos sem citar o nome. Mitigação: segredos fora do repositório (User Secrets, variável de ambiente); para código não confiável, WSL2 com `-Perfil unix` ou a camada `devcontainer`.
+**Risco aceito no Windows nativo:** o build liberado roda scripts do projeto (e o teste, depois do seu ok), que podem ler segredos sem citar o nome. Mitigação: segredos fora do repositório (User Secrets, variável de ambiente); para código não confiável, WSL2 com `-Perfil unix` ou a camada `devcontainer`.
 
 ---
 
@@ -104,7 +105,7 @@ As regras nativas dividem comandos compostos (`x && git push` pede confirmação
 |---|---|
 | Tarefa comum | sessão Sonnet; o advisor Opus entra nas decisões |
 | Arquitetura, segurança, banco, LGPD | trocar a sessão para Opus |
-| Alteração não trivial | skill `blueprint` (automática ou `/blueprint`): blueprint aberto no navegador, implementação só após você aprovar, avaliação de brechas no fim. Algo grande: junto com o Plan mode |
+| Alteração arriscada | skill `blueprint` (automática ou `/blueprint`): blueprint aberto no navegador, implementação só após você aprovar, avaliação de brechas no fim. Algo grande: junto com o Plan mode |
 | Revisar | `/revisar` (lentes escolhidas pelo risco do diff), `/revisar <lente>` ou `/revisar pr <número|branch> [completo]` (CI, conflito com a base e veredito, só leitura); `/code-review`, `/security-review` |
 | Dados em massa / deploy | `/alterar-dados`, `/deploy-checklist` (o Claude sugere a skill manual certa pelo índice `indice-skills.md`) |
 | Produto e requisitos | `/historias-de-usuario`, `/priorizacao`, `/metricas-de-produto`, `/comunicacao-de-status` |

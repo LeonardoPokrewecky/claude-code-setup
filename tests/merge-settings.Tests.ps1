@@ -65,7 +65,7 @@ Describe 'merge-settings.ps1' {
         $s.env.PSObject.Properties['CLAUDE_CODE_SUBAGENT_MODEL'] | Should -BeNullOrEmpty
         $s.PSObject.Properties['hooks'] | Should -BeNullOrEmpty
         $s.enabledPlugins.'base@kit-dev-ia' | Should -BeTrue
-        @($s.permissions.allow) | Should -Contain 'PowerShell(dotnet test)'
+        @($s.permissions.allow) | Should -Contain 'PowerShell(dotnet build)'
         @($s.permissions.deny) | Should -Contain 'Read(**/.env)'
         @($s.permissions.deny) | Should -Not -Contain 'Read(**/appsettings.Development.json)'
         Test-Path "$alvo.bak-*" | Should -BeTrue
@@ -124,7 +124,7 @@ Describe 'merge-settings.ps1' {
         $r = Invoke-Merge $alvo @('-DryRun', '-Perfil', 'unix')
         $r.Codigo | Should -Not -BeNullOrEmpty
         $r.Texto | Should -Not -Match '\+ sandbox\.'
-        $r.Texto | Should -Match '\+ permissions\.allow\[\]=Bash\(dotnet test\)'
+        $r.Texto | Should -Match '\+ permissions\.allow\[\]=Bash\(dotnet build\)'
         Invoke-Merge $alvo @('-Confirmar', $r.Codigo, '-Perfil', 'unix') | Out-Null
         $s = [IO.File]::ReadAllText($alvo, $script:utf8) | ConvertFrom-Json
         $s.sandbox.enabled | Should -BeTrue
