@@ -38,7 +38,7 @@ Clone local do pacote: linha "Clone do `claude-code-setup`" de `~/.claude/maquin
 | Entrega | `/entrega-sem-pendencia`, `/preparar-pr`, `/deploy-checklist`, `/session-handoff` | Fechar (sem pendência) → PR → publicar → passar o bastão |
 | Código | `/explicar`, `/limpar-codigo` | Entender antes de limpar |
 | Bug e desempenho | `depurar` (automática ao pedirem investigar bug ou teste falhando), `/revisar performance <caminho>` → `/medir-antes-depois` | Causa raiz antes de corrigir; otimizar um módulo = lente performance e depois medir |
-- Delegar: leitura ampla → `Explore`; pesquisa web → `researcher-haiku`; rodar testes → `test-validator-haiku`; só `.md` → `documentation-haiku`; implementação paralela → `implementer-sonnet`; uma lente de revisão → `revisor` (modelo da sessão; segurança/LGPD/arquitetura nunca em Haiku).
+- Delegar: leitura ampla → `Explore`; pesquisa web → `researcher-haiku`; rodar testes → `test-validator-haiku`; só `.md` → `documentation-haiku`; implementação paralela → `implementer-sonnet`; uma lente de revisão → `revisor` (passar `model: sonnet`; `opus` para segurança, LGPD, banco ou arquitetura; nunca Haiku).
 - Agentes embutidos `Plan` e `general-purpose` herdam o modelo da sessão.
 
 ## Detecção de camadas (projeto-bootstrap)

@@ -16,7 +16,7 @@ Global = preferências, segurança, modelos e agentes. Projeto (`<repo>/CLAUDE.m
 - O que existe e quando usar (plugins, skills, agentes, camadas): skill `env-guide`.
 
 ## Modelos e agentes
-- Modelo por alias (`sonnet`, `opus`, `haiku`), escolhido por risco e complexidade, não só por custo.
+- Modelo por alias, escolhido por risco e complexidade, não só por custo. O agente principal decide o de cada subagente conforme a demanda e passa `model` na chamada quando o padrão do agente não servir: `haiku` para o leve (busca, leitura, resumo, testes autorizados); `sonnet` para implementação e revisão; `opus` só quando precisar (arquitetura, segurança, banco, LGPD ou Sonnet insuficiente).
 - Arquitetura, segurança, banco ou LGPD: sugerir sessão Opus. Mesmo erro após 2 tentativas: parar e sugerir Opus.
 - Haiku só lê, pesquisa, resume e roda testes já autorizados; nunca decide arquitetura, segurança, banco ou LGPD, nem edita código.
 - Delegar quando o volume a ler for muito maior que o resultado; busca pontual faz a própria sessão. Implementação delegada: `implementer-sonnet`; resultado Haiku insuficiente → refazer com Sonnet. Nunca dois agentes nos mesmos arquivos.
